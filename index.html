@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_blank">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal WinE</title>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a volunteer team: warm, clear, proud and a little exclusive
+   IDEA WinE's Σ: the sum of every area, one shared calendar and one scoreboard
+   PICTURE brand-blue hero with this week's deliverables; a member credential in Mi espacio
+   COLOUR brand blue #90b0ff/#6f92f7, navy ink #2a395e, green #5fba93 accent, one colour per area
+   TYPE Poppins (as in WinE posters) + Nunito Sans
+   LAYOUT top band + side nav on laptop; on phone band, scrolling nav row, one column */
+:root{color-scheme:light;--bg:#ffffff;--ink:#2a395e;--mut:#5b6a8f;--card:#ffffff;--soft:#eef3ff;--line:#dbe3fb;--b2:#6f92f7;--deep:#2a395e;--ok:#3f9c74;--warn:#b37a00;--bad:#d64561}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.12;letter-spacing:-.01em;margin:0 0 .4em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--b2)}
+.lnk{background:none;border:0;padding:0;color:var(--b2);text-decoration:underline;cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.f{display:grid;gap:5px;margin-bottom:12px}.f label,.lab{font-weight:700;font-size:14px}
+.in{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.in:focus,.btn:focus-visible,.nav button:focus-visible,.lnk:focus-visible{outline:3px solid #90b0ff;outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;line-height:1.2;align-self:center;font-weight:700;cursor:pointer;background:var(--b2);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.6;cursor:wait}.btn.sec{background:var(--soft);color:var(--ink)}.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}.btn.ok{background:var(--ok)}.btn.dan{background:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:4px 0}
+.hint{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(135deg,#6f92f7,#90b0ff 55%,#7fc8b0)}
+.lwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:center;width:min(980px,100%)}
+.lpitch{color:#fff}.lpitch img{height:64px;margin-bottom:18px}.lpitch h1{color:#fff;font-size:clamp(28px,4vw,42px)}
+.lpitch ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.lpitch li{background:#ffffff26;border-radius:14px;padding:10px 14px;font-weight:600;display:flex;gap:10px;align-items:center}
+.lpitch li b{font:700 18px Poppins,sans-serif;width:28px;height:28px;border-radius:50%;background:#fff;color:#6f92f7;display:grid;place-items:center;flex:none}
+.lbox{background:#fff;border-radius:20px;padding:28px;box-shadow:0 20px 50px #1d2b5a33}
+@media(max-width:760px){.lwrap{grid-template-columns:minmax(0,1fr)}.lpitch ul{display:none}}
+</style>
+<section class="login" id="login" hidden>
+ <div class="lwrap">
+  <div class="lpitch"><img alt="Women in Economics Perú" class="wl">
+   <h1>Un espacio solo para quienes hacen WinE.</h1>
+   <p style="font-size:17px;margin:0">Abrimos puertas y oportunidades para todas, estén donde estén.</p>
+   <ul><li><b>1</b>Certificado de participación cada trimestre</li><li><b>2</b>Prioridad en mentorías, Employability Talks y capacitaciones</li><li><b>3</b>Beneficios con nuestras alianzas</li><li><b>4</b>Bolsa de trabajo y oportunidades exclusivas</li><li><b>5</b>Tu logro con nombre: voluntaria del mes y Ella es WinE</li></ul>
+  </div>
+  <form class="lbox" id="lform">
+   <h2>Portal de voluntarias</h2>
+   <div class="f"><label for="lu">Correo</label><input class="in" id="lu" type="email" autocomplete="username" required></div>
+   <div class="f"><label for="lp">Clave</label><div class="pw"><input class="in" id="lp" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="lp" aria-label="Mostrar clave">👁</button></div></div>
+   <p class="err" id="lerr"></p>
+   <button class="btn" style="width:100%" id="lbtn">Entrar</button>
+   <p class="hint">¿Olvidaste tu clave? Escríbele a Coordinación General y te enviamos una nueva a tu correo.</p>
+   <p class="hint">¿Te acabas de unir a WinE? Pide a Talento y Cultura el enlace de tu ficha de ingreso.</p>
+  </form>
+ </div>
+</section>
+
+<style>
+.top{background:linear-gradient(120deg,#6f92f7,#90b0ff 65%,#86c9b4);color:#fff;padding:12px max(16px,3vw);display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.top img{height:44px;display:block}
+.me{display:flex;align-items:center;gap:8px;font-size:14.5px;flex-wrap:wrap;justify-content:flex-end}
+.me .btn{background:#ffffff33}.me .btn.gon{background:#fff;color:var(--ok)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100svh - 68px)}
+.nav{border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;text-align:left;cursor:pointer}
+.nav button:hover{background:var(--soft)}.nav button.on{background:var(--b2);color:#fff}
+.nav .sep{font-size:13px;color:var(--mut);padding:14px 12px 4px;font-weight:700}
+main{padding:clamp(18px,3vw,36px) max(16px,3vw);max-width:1240px;width:100%}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;position:sticky;top:0;z-index:5;background:#fff}.nav button{flex:none;white-space:nowrap}.nav .sep{display:none}}
+</style>
+<div id="app" hidden>
+ <header class="top"><img alt="Women in Economics Perú" class="wl"><div class="me" id="who"></div></header>
+ <div class="shell"><nav class="nav" id="nav" aria-label="Secciones"></nav><main id="view"></main></div>
+</div>
+
+<style>
+.hero{background:linear-gradient(130deg,#6f92f7,#90b0ff);color:#fff;border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-bottom:28px}
+.hero h1{color:#fff}.hero p{margin:0 0 14px;max-width:46ch;font-size:17px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{background:#ffffff26;border-radius:14px;padding:10px 14px;min-width:110px}.kpi b{display:block;font:700 28px/1.1 Poppins,sans-serif}.kpi span{font-size:13.5px}
+.kpis.lt .kpi{background:var(--soft)}
+.wk{align-self:start;background:#fff;color:var(--ink);border-radius:16px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.dt{font:700 14px Poppins,sans-serif;white-space:nowrap;width:62px;flex:none;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.sec{margin-bottom:30px}.sech{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+.sem{font-size:13px;font-weight:700;white-space:nowrap}.sem::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px}
+.gris{color:var(--mut)}.verde{color:var(--ok)}.amarillo{color:var(--warn)}.rojo{color:var(--bad)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut);text-align:center}
+.invite{border:1.5px dashed #90b0ff;background:#f5f8ff;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.invite p{margin:0;max-width:60ch}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px Poppins,sans-serif;flex:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;min-height:40px;font-weight:700;cursor:pointer}.tabs button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13.5px;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sel{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 6px;min-height:36px;font-size:15px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.perk{background:linear-gradient(160deg,#f5f8ff,#eef9f4);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;font-size:15px}
+.perk small{display:block;font-weight:400;color:var(--mut);font-size:13.5px}
+.cred{background:linear-gradient(130deg,#2a395e,#6f92f7 70%,#86c9b4);color:#fff;border-radius:20px;padding:22px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 34px #2a395e33}
+.cred img{height:40px;align-self:flex-start}.cred b{font:700 24px/1.15 Poppins,sans-serif;display:block}
+.lock{max-width:460px;margin:30px auto;text-align:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal .h{background:var(--soft);font-weight:700;font-size:13px;padding:6px 8px;color:var(--mut)}
+.cal .d{min-height:104px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:3px}
+.cal .d:nth-child(7n+1){border-left:0}.cal .d.o{background:#f7f9ff}.cal .d.t .num{background:var(--b2);color:#fff}
+.num{font:600 13px Poppins,sans-serif;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.ev{font-size:12.5px;line-height:1.25;border-radius:6px;padding:3px 5px;border:0;border-left:4px solid;cursor:pointer;text-align:left;width:100%}
+.ev.late{outline:1.5px solid var(--bad)}.ev.done{opacity:.55;text-decoration:line-through}
+.dots{display:inline-flex;gap:2px;margin-left:3px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.fl button{border:2px solid;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13.5px;cursor:pointer;background:#fff;min-height:36px}
+.agenda{display:none}
+@media(max-width:700px){.cal{display:none}.agenda{display:block}}
+.mod{position:fixed;inset:0;background:#0b1430aa;display:grid;place-items:center;padding:16px;z-index:50}
+#mod2 .mod{z-index:55}
+.mbox{background:#fff;border-radius:18px;padding:22px;width:min(560px,100%);max-height:90svh;overflow:auto}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14.5px;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px}
+.nps{display:flex;gap:4px;flex-wrap:wrap}.nps label{position:relative}.nps input{position:absolute;opacity:0}.nps span{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;cursor:pointer}.nps input:checked+span{background:var(--b2);color:#fff;border-color:var(--b2)}.nps input:focus-visible+span{outline:3px solid #90b0ff}
+.steps{display:grid;gap:6px;margin:10px 0}.steps label{display:flex;gap:8px;align-items:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:12px;z-index:70;font-weight:600;max-width:90vw}
+.pill{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#2a395e;color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:81;box-shadow:0 8px 20px #2a395e44}
+.pw{position:relative}.pw .in{padding-right:52px}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;width:44px;height:40px;border-radius:8px;font-size:18px;color:var(--mut)}.eye:hover{background:var(--soft)}
+.busy{position:fixed;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#6f92f7,#5fba93,#6f92f7);background-size:200% 100%;animation:mv 1s linear infinite;z-index:80}
+@keyframes mv{to{background-position:-200% 0}}
+.boot{min-height:100svh;display:grid;place-items:center;background:linear-gradient(135deg,#6f92f7,#90b0ff 55%,#7fc8b0);color:#fff;font:600 18px Poppins,sans-serif}
+</style>
+<div class="boot" id="boot">Cargando el portal WinE…</div>
+<div id="mod"></div><div id="mod2"></div><div id="toast"></div><div id="busy"></div>
+
+<script>
+{
+/* ======================= CONEXIÓN CON APPS SCRIPT ======================= */
+const $=s=>document.querySelector(s);
+const LOGO='data:image/png;base64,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';
+document.querySelectorAll('img.wl').forEach(i=>i.src=LOGO);
+const API='https://script.google.com/macros/s/AKfycbwKZdBL07t03WF77L4_Xs50oOZRHHLWn5QXbc4t-3WneL6XfmFekA3CWF5tWTE5qkqZiQ/exec';
+const MODO=document.body.dataset.modo||new URLSearchParams(location.search).get('p')||'';
+let TOKEN=null,S=null;
+try{TOKEN=localStorage.getItem('wineTok')}catch(e){}
+const saveTok=t=>{TOKEN=t;try{t?localStorage.setItem('wineTok',t):localStorage.removeItem('wineTok')}catch(e){}};
+let reqSeq=0,applied=0;
+const GAS=!!(window.google&&google.script&&google.script.run);
+function transport(action,p){
+ if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(TOKEN,action,p||{}));
+ return fetch(API,{method:'POST',body:JSON.stringify({token:TOKEN,action,p:p||{}}),headers:{'Content-Type':'text/plain;charset=utf-8'}}).then(r=>{if(!r.ok)throw new Error('red');return r.json()})}
+function call(action,p){const my=++reqSeq;return new Promise((res,rej)=>{
+ transport(action,p).then(r=>{
+  if(!r||!r.ok){const m=r&&r.error||'Algo salió mal.';if(m==='SESION'){saveTok(null);S=null;render();toast('Tu sesión terminó. Vuelve a entrar.')}return rej(new Error(m))}
+  if(r.state&&my>=applied){S=r.state;applied=my;lastSync=Date.now()}res(r.data)},
+ ()=>rej(new Error('No se pudo conectar con el portal. Revisa tu internet e inténtalo de nuevo.')))})}
+let nBusy=0,busyTxt='Guardando…';
+function busy(on,txt){nBusy=Math.max(0,nBusy+(on?1:-1));if(txt)busyTxt=txt;$('#busy').innerHTML=nBusy>0?`<div class="busy"></div><div class="pill" role="status">${esc(busyTxt)}</div>`:''}
+const pending=new Set();
+async function run(a,p,ok){
+ const key=a+JSON.stringify(p||{});
+ if(pending.has(key))return new Promise(()=>{});   // ignora el doble clic
+ pending.add(key);busy(true,'Guardando…');
+ try{const d=await call(a,p);pending.delete(key);busy(false);render();if(ok)toast(ok);return d}
+ catch(e){pending.delete(key);busy(false);if(e.message==='GESTION'){await unlock();return run(a,p,ok)}if(e.message!=='SESION')toast(e.message);throw e}}
+const quiet=pr=>pr.catch(()=>{});
+let lastSync=Date.now();
+
+/* ======================= UTILIDADES ======================= */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const qkey=d=>d.getFullYear()+'-T'+(Math.floor(d.getMonth()/3)+1);
+const W=[.20,.25,.20,.20,.15],CRIT=['Compromiso','Cumplimiento','Comunicación y colaboración','Proactividad','Iniciativa e innovación'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+let TODAY=new Date();
+const U=id=>S.users.find(u=>u.id===id)||{nombre:'—',apellido:''};
+const A=id=>S.areas.find(a=>a.id===id)||{id:'',nombre:'Por asignar',color:'#8a96b8',plan:[],logros:[]};
+const full=u=>(u.nombre+' '+(u.apellido||'')).trim();
+const chip=a=>`<span class="chip" style="background:${esc(A(a).color)}">${esc(A(a).nombre)}</span>`;
+const fdate=s=>{if(!s)return 'Sin fecha';const d=pd(s);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)};
+const avg=c=>c&&c.length===5&&c.every(x=>x)?c.reduce((s,x,i)=>s+x*W[i],0):null;
+const nivel=p=>p==null?['Sin evaluar','gris']:p>=4.25?['Certificado','verde']:p>=3?['Cumple','amarillo']:['Plan de mejora','rojo'];
+const days=s=>s?Math.round((TODAY-pd(s))/864e5):999;
+const late=e=>e.fecha&&pd(e.fecha)<TODAY&&e.estado!=='hecho';
+const ini=n=>esc((n||'?')[0].toUpperCase());
+function toast(t){$('#toast').innerHTML=`<div class="toast" role="status">${esc(t)}</div>`;clearTimeout(toast.k);toast.k=setTimeout(()=>$('#toast').innerHTML='',3200)}
+function sem(m){if(m.objetivo==null)return['Sin valor a lograr','gris'];const b=m.base||0,y0=new Date(2027,0,1),y1=new Date(2028,0,1);const r=(m.avance-b)/((m.objetivo-b)||1);if(r>=1)return['Cumplida','verde'];if(TODAY<y0)return['Arranca en enero 2027','gris'];const ex=Math.min(1,(TODAY-y0)/(y1-y0));if(r>=ex*.9)return['En camino','verde'];if(r>=ex*.6)return['Atención','amarillo'];return['Atrasada','rojo']}
+const pct=m=>m.objetivo==null?0:Math.max(0,Math.min(100,(m.avance-(m.base||0))/((m.objetivo-(m.base||0))||1)*100));
+const respTxt=r=>!r||r==='Por asignar'?'':S.users.some(u=>u.id===r)?full(U(r)):r;
+const cargos=cur=>{const o=[['','Por asignar'],['Coordinación General','Coordinación General'],['Presidencia','Presidencia'],...S.areas.filter(a=>a.id!=='coord').map(a=>['Directora de '+a.nombre,'Directora de '+a.nombre])];if(cur&&!o.some(x=>x[0]===cur))o.push([cur,cur]);return o};
+const rolTxt=u=>u.rol==='coord'?'Coordinación General':u.rol==='presi'?'Presidencia':u.rol==='directora'?'Directora de '+A(u.area).nombre:'Voluntaria de '+A(u.area).nombre;
+
+/* ======================= PERMISOS (los confirma el servidor) ======================= */
+const adm=u=>u.rol==='coord'||u.rol==='presi';
+const dir=u=>u.rol==='directora';
+const tal=u=>adm(u)||(dir(u)&&u.area==='talento')||u.accTalento;
+const zona=u=>adm(u)||dir(u)||u.accTalento;
+const canEdit=a=>{const m=S.me;return adm(m)||(dir(m)&&m.area===a)||(m.editora&&m.area===a)};
+const anyEdit=()=>adm(S.me)||dir(S.me)||S.me.editora;
+const isMine=a=>adm(S.me)||(dir(S.me)&&S.me.area===a);
+
+/* ======================= VENTANAS ======================= */
+function form(title,fields,onSave,extra='',slot='#mod'){
+ const h=fields.map(f=>{const id='fm_'+f.k,v=f.v??'';
+  if(f.type==='select')return`<div class="f"><label for="${id}">${esc(f.l)}</label><select class="in" id="${id}">${f.o.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+  if(f.type==='multi')return`<div class="f"><span class="lab">${esc(f.l)}</span><div class="checks" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o[0])}" ${(v||[]).includes(o[0])?'checked':''}>${esc(o[1])}</label>`).join('')}</div></div>`;
+  if(f.type==='textarea')return`<div class="f"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label><textarea class="in" id="${id}" rows="${f.rows||3}">${esc(v)}</textarea>${f.h?`<span class="hint">${esc(f.h)}</span>`:''}</div>`;
+  if(f.type==='check')return`<div class="f"><label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
+  return`<div class="f"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label><input class="in" id="${id}" type="${f.type||'text'}" value="${esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>${f.h?`<span class="hint">${esc(f.h)}</span>`:''}</div>`}).join('');
+ $(slot).innerHTML=`<div class="mod" role="dialog" aria-modal="true"><form class="mbox" id="mform${slot.slice(-1)}"><h2>${esc(title)}</h2>${extra}${h}<p class="err" id="merr${slot.slice(-1)}"></p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn sec" data-close="${slot}">Cancelar</button><button class="btn">Guardar</button></div></form></div>`;
+ const fm=$('#mform'+slot.slice(-1)),first=fm.querySelector('.in');first&&first.focus();
+ fm.onsubmit=async ev=>{ev.preventDefault();const o={};
+  for(const f of fields){const el=$('#fm_'+f.k);o[f.k]=f.type==='multi'?[...el.querySelectorAll('input:checked')].map(i=>i.value):f.type==='check'?el.checked:el.value.trim();
+   if(f.req&&(!o[f.k]||(Array.isArray(o[f.k])&&!o[f.k].length))){$('#merr'+slot.slice(-1)).textContent='Completa: '+f.l;return}}
+  const b=fm.querySelector('button:not([type])');b.disabled=true;
+  try{await onSave(o);$(slot).innerHTML=''}catch(e){$('#merr'+slot.slice(-1))&&($('#merr'+slot.slice(-1)).textContent=e.message==='GESTION'?'':e.message);b.disabled=false}}}
+const closeM=s=>$(s||'#mod').innerHTML='';
+const areaOpts=none=>(none?[['','Por asignar']]:[]).concat(S.areas.map(a=>[a.id,a.nombre]));
+function info(title,html){$('#mod').innerHTML=`<div class="mod" role="dialog" aria-modal="true"><div class="mbox"><h2>${esc(title)}</h2>${html}<div style="text-align:right"><button class="btn" data-close="#mod">Listo</button></div></div></div>`}
+
+let unlockP=null;
+function unlock(){
+ if(unlockP)return unlockP;
+ unlockP=new Promise((res,rej)=>{
+  $('#mod2').innerHTML=`<div class="mod" role="dialog" aria-modal="true"><form class="mbox" id="uform" style="max-width:420px"><h2>Zona de gestión</h2><p class="hint">Para editar, evaluar o ver información confidencial, ingresa tu clave de gestión. Te la entrega Coordinación General.</p><div class="f"><label for="ucl">Clave de gestión</label><div class="pw"><input class="in" id="ucl" type="password" autocomplete="off" required><button type="button" class="eye" data-eye="ucl" aria-label="Mostrar clave">👁</button></div></div><p class="err" id="uerr"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn sec" id="ucan">Cancelar</button><button class="btn">Abrir</button></div></form></div>`;
+  $('#ucl').focus();
+  $('#ucan').onclick=()=>{closeM('#mod2');unlockP=null;rej(new Error('Cancelado'))};
+  $('#uform').onsubmit=async ev=>{ev.preventDefault();const b=$('#uform button.btn:not(.sec)');if(b.disabled)return;b.disabled=true;busy(true,'Verificando…');try{await call('desbloquear',{clave:$('#ucl').value});busy(false);closeM('#mod2');unlockP=null;render();toast('Zona de gestión abierta');res()}catch(e){busy(false);b.disabled=false;$('#uerr').textContent=e.message}};
+ });
+ return unlockP}
+
+/* ======================= ESTADO DE LA VISTA ======================= */
+const st={v:'inicio',cal:null,fil:[],tab:'eval',q:null,res:null,op:'Todas',adm:'users',area:null};
+const V={};
+const invite=(txt,btn,act,id)=>`<div class="invite"><p>${txt}</p>${btn?`<button class="btn sm" data-act="${act}" data-id="${esc(id||'')}">${btn}</button>`:''}</div>`;
+
+/* ----- Inicio ----- */
+V.inicio={t:'Inicio',r(){
+ const mm=S.ent.filter(e=>e.fecha&&e.fecha.startsWith(mkey(TODAY)));
+ const wk=S.ent.filter(e=>e.fecha&&days(e.fecha)<=0&&days(e.fecha)>-8).sort((a,b)=>a.fecha<b.fecha?-1:1);
+ const lt=S.ent.filter(late),dm=S.dest.filter(d=>d.mes===mkey(TODAY));
+ const ars=S.areas.filter(a=>a.id!=='coord');
+ return`<section class="hero"><div><h1>Abrimos puertas y oportunidades para todas, estén donde estén.</h1><p>Hola, ${esc(S.me.nombre)}. Esto es lo que WinE está construyendo en ${MES[TODAY.getMonth()]}.</p>
+ <div class="kpis"><div class="kpi"><b>${mm.length}</b><span>entregables este mes</span></div><div class="kpi"><b>${mm.filter(e=>e.estado==='hecho').length}</b><span>hechos</span></div><div class="kpi"><b>${lt.length}</b><span>atrasados</span></div><div class="kpi"><b>${S.metas.length}</b><span>metas 2027</span></div></div></div>
+ <div class="wk"><h3>Próximos 7 días</h3>${wk.length?wk.map(e=>`<div class="row"><span class="dt">${fdate(e.fecha)}</span><span style="flex:1">${esc(e.titulo)}</span><span class="dots">${e.areas.map(a=>`<i style="background:${esc(A(a).color)}" title="${esc(A(a).nombre)}"></i>`).join('')}</span></div>`).join(''):'<div class="empty">Nada agendado esta semana.</div>'}
+ ${lt.length?`<p style="margin:10px 0 0"><button class="lnk" data-go="calendario">${lt.length} entregable(s) atrasado(s) →</button></p>`:''}</div></section>
+ ${S.cumples&&S.cumples.length?`<section class="sec"><div class="card" style="background:linear-gradient(120deg,#fff4f8,#f5f8ff);display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:32px" aria-hidden="true">🎂</span><div style="flex:1;min-width:200px"><h3 style="margin:0 0 4px">Cumpleaños de la semana</h3>${S.cumples.map(c=>`<span style="display:inline-block;margin-right:14px"><b>${esc(full(U(c.id)))}</b> <span class="hint">${c.en===0?'¡hoy!':fdate(TODAY.getFullYear()+'-'+c.c.slice(3)+'-'+c.c.slice(0,2))}</span></span>`).join('')}</div><button class="btn sm" data-act="gracias">Saludar</button></div></section>`:''}
+ <section class="sec"><h2>Ser WinE te da</h2><div class="perks">${PERKS.map(p=>`<div class="perk">${esc(p[0])}<small>${esc(p[1])}</small></div>`).join('')}</div></section>
+ <section class="sec"><div class="sech"><h2>Voluntarias del mes</h2><button class="lnk" data-go="reconocimientos">Ver reconocimientos</button></div><div class="grid">${ars.map(a=>{const d=dm.find(x=>x.area===a.id);return`<div class="card" style="display:flex;gap:12px;align-items:center;border-top:4px solid ${esc(a.color)}"><div class="av" style="background:${esc(a.color)}">${d?ini(U(d.usuaria).nombre):'✦'}</div><div><b>${d?esc(full(U(d.usuaria))):'Por elegir'}</b><div class="hint">${esc(a.nombre)}${d?' · '+esc(d.motivo):''}</div></div></div>`}).join('')}</div></section>
+ <section class="sec"><div class="sech"><h2>Lo que ya logramos</h2><button class="lnk" data-go="areas">Ver áreas</button></div><div class="grid">${ars.map(a=>{const l=a.logros.slice(-2).reverse();return`<div class="card" style="border-top:4px solid ${esc(a.color)}"><h3>${esc(a.nombre)}</h3>${l.length?l.map(x=>`<div class="row" style="align-items:flex-start"><span>✦</span><span>${esc(x.t)}</span></div>`).join(''):isMine(a.id)?`<p class="hint" style="margin:0 0 10px">Tu área aún no cuenta lo que ya logró. Es lo primero que verán las voluntarias.</p><button class="btn sm" data-act="logro" data-id="${a.id}">Agregar un logro</button>`:'<p class="hint" style="margin:0">Muy pronto, los logros de esta área.</p>'}</div>`}).join('')}</div></section>
+ <section class="sec"><div class="sech"><h2>Agradecimientos recientes</h2><button class="btn sm" data-act="gracias">Agradecer a alguien</button></div>${S.gracias.length?`<div class="grid">${S.gracias.slice(-3).reverse().map(g=>`<div class="card"><p style="margin:0 0 8px">“${esc(g.texto)}”</p><span class="hint">${esc(U(g.de).nombre)} → <b>${esc(U(g.para).nombre)}</b></span></div>`).join('')}</div>`:invite('Ningún logro de WinE pasa sin nombre. Sé la primera en agradecer a alguien esta semana.','Agradecer','gracias')}</section>`}};
+const PERKS=[['Certificado de participación','Cada trimestre, con 85 % o más en tu evaluación'],['Prioridad en mentorías','Y en Employability Talks y capacitaciones'],['Beneficios con alianzas','Cursos y certificaciones con nuestras aliadas'],['Oportunidades exclusivas','Bolsa de trabajo y convocatorias para voluntarias'],['Tu logro con nombre','Voluntaria del mes y Ella es WinE']];
+
+/* ----- Metas 2027 ----- */
+const SUGERIDAS=[
+ ['Más unión entre voluntarias','Pertenencia promedio del pulso de clima (de 1 a 5)','','4','/5','talento'],
+ ['Voluntarias que participan con más frecuencia','Asistencia promedio a Café WinE y encuentros','','60','%','talento'],
+ ['Cumplir el plan de Talento y Cultura','Actividades del plan hechas en su fecha','','100','%','talento'],
+ ['Al menos 1 post a la semana','Semanas del año con al menos un post','','52','semanas','com'],
+ ['Duplicar seguidores en LinkedIn','Seguidores en LinkedIn','8000','16000','seguidores','com'],
+ ['Duplicar seguidores en Instagram','Seguidores en Instagram','5279','10558','seguidores','com'],
+ ['Duplicar seguidores en TikTok','Seguidores en TikTok','182','364','seguidores','com'],
+ ['Al menos 2 artículos de Redacción al mes','Artículos publicados en el año','','24','artículos','red'],
+ ['Conseguir al menos 5 alianzas','Convenios firmados','','5','alianzas',''],
+ ['Alianzas y un proyecto o reunión fuera de Lima','Proyectos o reuniones con personas fuera de Lima','','1','hito',''],
+ ['Abrir la bolsa de trabajo para voluntarias','Bolsa abierta con ofertas publicadas','','1','hito',''],
+ ['Participar en un evento grande (CADE o similar)','Participaciones en eventos grandes','','1','evento',''],
+ ['Cerrar al menos 2 programas de mentorías','Programas cerrados','','2','programas',''],
+ ['Fondo de S/ 5 000 para eventos','Soles recaudados en el año','','5000','soles',''],
+ ['Al menos 3 fuentes de ingreso sostenibles','Fuentes de ingreso activas','','3','fuentes',''],
+ ['Organizar al menos 4 eventos de integración','Eventos de integración realizados','','4','eventos',''],
+ ['Web de cursos grabados para voluntarias','Web lanzada','','1','hito','coord']];
+V.metas={t:'Metas 2027',r(){
+ const can=adm(S.me),usadas=new Set(S.metas.map(m=>m.meta)),sug=SUGERIDAS.map((s,i)=>[s,i]).filter(x=>!usadas.has(x[0][0]));
+ return`<div class="sech"><div><h1>Metas 2027</h1><p class="hint">Hacia dónde va WinE este año. Cada meta tiene un área responsable que actualiza su avance.</p></div>${can?'<button class="btn" data-act="meta">Nueva meta</button>':''}</div>
+ ${S.metas.length?`<div class="scroll"><table class="stack"><thead><tr><th>Meta</th><th>Área</th><th>Avance</th><th>Estado</th></tr></thead><tbody>${S.metas.map(m=>{const s=sem(m),ed=adm(S.me)||canEdit(m.area);
+ return`<tr><td data-l="Meta"><b>${esc(m.meta)}</b><div class="hint">${esc(m.indicador)}${m.responsable?' · '+esc(m.responsable):''}</div></td>
+ <td data-l="Área">${m.area?chip(m.area):'<span class="tag">Por asignar</span>'}</td>
+ <td data-l="Avance" style="min-width:190px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="bar" style="flex:1;min-width:80px"><i style="width:${pct(m)}%;background:${esc(A(m.area).color)}"></i></div><span class="n" style="white-space:nowrap">${m.objetivo==null?esc(m.avance):esc(m.avance)+' / '+esc(m.objetivo)} ${esc(m.unidad)}</span>${ed?`<button class="btn sec sm" data-act="avMeta" data-id="${m.id}">Actualizar</button>`:''}${can?`<button class="btn sec sm" data-act="meta" data-id="${m.id}">Editar</button>`:''}</div></td>
+ <td data-l="Estado"><span class="sem ${s[1]}">${s[0]}</span></td></tr>`}).join('')}</tbody></table></div>`:invite(can?'Aún no hay metas. Agrégalas poco a poco: puedes partir de las sugeridas de abajo.':'Coordinación General está definiendo las metas 2027. Muy pronto las verás aquí.')}
+ ${can&&sug.length?`<section class="sec" style="margin-top:26px"><h2>Metas sugeridas</h2><p class="hint">Las que conversamos para 2027. Con un clic pasan a la lista y luego puedes editarlas o borrarlas. Solo tú ves esta sección.</p><div class="card">${sug.map(([s,i])=>`<div class="row"><span style="flex:1"><b>${esc(s[0])}</b><div class="hint">${esc(s[1])}${s[2]?' · línea base '+esc(s[2]):''}</div></span><button class="btn sec sm" data-act="sugerida" data-id="${i}">Agregar</button></div>`).join('')}</div></section>`:''}`}};
+
+/* ----- Calendario ----- */
+V.calendario={t:'Calendario',r(){
+ const [y,mo]=st.cal.split('-').map(Number),f0=new Date(y,mo-1,1),off=(f0.getDay()+6)%7,dim=new Date(y,mo,0).getDate();
+ const evs=S.ent.filter(e=>!st.fil.length||e.areas.some(a=>st.fil.includes(a)));
+ const chipEv=e=>{const c=A(e.areas[0]).color;return`<button class="ev ${late(e)?'late':''} ${e.estado==='hecho'?'done':''}" style="border-left-color:${esc(c)};background:${esc(c)}22" data-act="ent" data-id="${e.id}">${esc(e.titulo)}${e.areas.length>1?`<span class="dots">${e.areas.slice(1).map(a=>`<i style="background:${esc(A(a).color)}"></i>`).join('')}</span>`:''}</button>`};
+ let cells=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="h">${d}</div>`).join('');
+ const tot=Math.ceil((off+dim)/7)*7;
+ for(let i=0;i<tot;i++){const d=new Date(y,mo-1,1-off+i),ds=ymd(d);cells+=`<div class="d ${d.getMonth()!==mo-1?'o':''} ${ds===ymd(TODAY)?'t':''}"><span class="num">${d.getDate()}</span>${evs.filter(e=>e.fecha===ds).map(chipEv).join('')}</div>`}
+ const list=evs.filter(e=>e.fecha&&e.fecha.startsWith(st.cal)).sort((a,b)=>a.fecha<b.fecha?-1:1),sinF=evs.filter(e=>!e.fecha);
+ return`<div class="sech"><h1>Calendario de entregables</h1>${anyEdit()?'<button class="btn" data-act="ent">Nuevo entregable</button>':''}</div>
+ <div class="fl">${S.areas.map(a=>{const on=st.fil.includes(a.id);return`<button style="border-color:${esc(a.color)};${on?`background:${esc(a.color)};color:#fff`:''}" data-act="fil" data-id="${a.id}" aria-pressed="${on}">${esc(a.nombre)}</button>`}).join('')}${st.fil.length?'<button style="border-color:var(--line)" data-act="fil" data-id="">Ver todas</button>':''}</div>
+ <div class="sech"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" data-act="mes" data-id="-1" aria-label="Mes anterior">‹</button><h2 style="margin:0;min-width:170px;text-align:center">${MES[mo-1][0].toUpperCase()+MES[mo-1].slice(1)} ${y}</h2><button class="btn sec sm" data-act="mes" data-id="1" aria-label="Mes siguiente">›</button></div><span class="hint">Borde rojo: atrasado · tachado: hecho · puntos: otras áreas que participan</span></div>
+ <div class="cal">${cells}</div>
+ <div class="agenda card">${list.length?list.map(e=>`<div class="row"><span class="dt">${fdate(e.fecha)}</span><div style="flex:1">${chipEv(e)}</div></div>`).join(''):'<div class="empty">Sin entregables este mes.</div>'}</div>
+ <section class="sec" style="margin-top:22px"><h2>Sin fecha todavía</h2>${sinF.length?`<div class="card">${sinF.map(e=>`<div class="row"><div style="flex:1">${chipEv(e)}</div></div>`).join('')}</div>`:'<div class="empty">Todo tiene fecha.</div>'}</section>`}};
+
+/* ----- Áreas ----- */
+V.areas={t:'Áreas',r(){
+ const a=st.area&&S.areas.find(x=>x.id===st.area);
+ if(!a)return`<h1>Áreas de WinE</h1><div class="grid">${S.areas.map(a=>{const team=S.users.filter(u=>u.area===a.id&&u.activa);return`<button class="card" data-act="area" data-id="${a.id}" style="text-align:left;cursor:pointer;border-top:5px solid ${esc(a.color)};font:inherit;color:inherit"><h3>${esc(a.nombre)}</h3><p class="hint" style="margin:0 0 8px">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b> · ${team.length} integrante(s)</p><p style="margin:0">${a.objetivo?esc(a.objetivo):'<span class="hint">Pronto conocerás el objetivo 2027 de esta área.</span>'}</p></button>`}).join('')}</div>`;
+ const mine=isMine(a.id),team=S.users.filter(u=>u.area===a.id&&u.activa),mt=S.metas.filter(m=>m.area===a.id),en=S.ent.filter(e=>e.areas.includes(a.id)).sort((x,y)=>(x.fecha||'9')<(y.fecha||'9')?-1:1),d=S.dest.find(x=>x.mes===mkey(TODAY)&&x.area===a.id);
+ return`<p><button class="lnk" data-act="area" data-id="">← Todas las áreas</button></p>
+ <div class="sech" style="border-bottom:5px solid ${esc(a.color)};padding-bottom:10px"><div><h1>${esc(a.nombre)}</h1><span class="hint">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b></span></div>${mine?`<button class="btn sec" data-act="editArea" data-id="${a.id}">Editar objetivo y plan</button>`:''}</div>
+ <div class="grid" style="margin-top:16px"><div class="card"><h3>Objetivo 2027</h3>${a.objetivo?`<p style="margin:0">${esc(a.objetivo)}</p>`:mine?invite('Escribe en una frase qué quiere lograr tu área en 2027.','Escribir objetivo','editArea',a.id):'<p class="hint" style="margin:0">Muy pronto.</p>'}</div>
+ <div class="card"><h3>Voluntaria del mes · ${MES[TODAY.getMonth()]}</h3>${d?`<p style="margin:0"><b>${esc(full(U(d.usuaria)))}</b><br><span class="hint">${esc(d.motivo)}</span></p>`:'<p class="hint" style="margin:0">Aún no se elige.</p>'}${mine?`<button class="btn sm" style="margin-top:10px" data-act="dest" data-id="${a.id}">${d?'Cambiar':'Elegir'}</button>`:''}</div></div>
+ <section class="sec" style="margin-top:22px"><div class="sech"><h2>Lo que ya logramos</h2>${mine&&a.logros.length?`<button class="btn sm" data-act="logro" data-id="${a.id}">Agregar logro</button>`:''}</div>${a.logros.length?`<div class="card">${a.logros.slice().reverse().map((l,i)=>`<div class="row" style="align-items:flex-start"><span class="dt">${l.f?fdate(l.f):''}</span><span style="flex:1">${esc(l.t)}</span>${mine?`<button class="btn sec sm" data-act="borrarLogro" data-id="${a.id}" data-i="${a.logros.length-1-i}" aria-label="Borrar logro">Quitar</button>`:''}</div>`).join('')}</div>`:mine?invite('¿Qué ya logró tu área? Un evento, una pieza, una alianza, un artículo. Contarlo es lo que hace que las voluntarias se sientan orgullosas.','Agregar el primer logro','logro',a.id):'<div class="empty">Muy pronto, los logros de esta área.</div>'}</section>
+ <section class="sec"><h2>Plan del área</h2>${a.plan.length?`<div class="card">${a.plan.map(p=>`<div class="row" style="align-items:flex-start;flex-wrap:wrap"><b style="width:200px;flex:none">${esc(p[0])}</b><span style="flex:1;min-width:200px">${esc(p[1])}</span></div>`).join('')}</div>`:mine?invite('Sube aquí el plan de tu área por etapas, para que todas sepan qué viene.','Subir plan','editArea',a.id):'<div class="empty">Esta área aún no sube su plan.</div>'}</section>
+ <section class="sec"><h2>Equipo</h2><div class="card">${team.map(u=>`<div class="row"><div class="av" style="background:${esc(a.color)};width:36px;height:36px;font-size:15px">${ini(u.nombre)}</div><span style="flex:1"><b>${esc(full(u))}</b> <span class="hint">${u.rol==='directora'?'Directora':u.rol==='coord'?'Coordinación General':u.rol==='presi'?'Presidencia':u.editora?'Editora del área':'Voluntaria'}</span></span>${mine&&u.rol==='voluntaria'?`<label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="editora" data-id="${u.id}" ${u.editora?'checked':''}>Puede editar el calendario</label>`:''}</div>`).join('')||'<div class="empty">Aún sin integrantes registradas.</div>'}</div></section>
+ <section class="sec"><h2>Metas del área</h2>${mt.length?`<div class="card">${mt.map(m=>`<div class="row"><span style="flex:1">${esc(m.meta)}</span><span class="sem ${sem(m)[1]}">${sem(m)[0]}</span></div>`).join('')}</div>`:'<div class="empty">Coordinación aún no asigna metas a esta área.</div>'}</section>
+ <section class="sec"><div class="sech"><h2>Entregables</h2>${canEdit(a.id)?`<button class="btn sm" data-act="ent" data-area="${a.id}">Nuevo entregable</button>`:''}</div>${en.length?`<div class="card">${en.map(e=>`<div class="row"><span class="dt">${fdate(e.fecha)}</span><span style="flex:1">${esc(e.titulo)}${e.responsable?` <span class="hint">· ${esc(respTxt(e.responsable))}</span>`:''}</span><span class="tag">${esc(e.estado)}</span>${canEdit(a.id)?`<button class="btn sec sm" data-act="ent" data-id="${e.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Sin entregables cargados.</div>'}</section>`}};
+
+/* ----- Proyectos comunes ----- */
+V.proyectos={t:'Proyectos comunes',r(){
+ return`<div class="sech"><div><h1>Proyectos comunes</h1><p class="hint">Cuando un proyecto necesita a varias áreas, aquí se ve quién lidera y qué necesita de cada una.</p></div>${anyEdit()?'<button class="btn" data-act="proy">Nuevo proyecto común</button>':''}</div>
+ ${S.proy.length?`<div class="grid">${S.proy.map(p=>`<div class="card" style="border-top:5px solid ${esc(A(p.lider).color)}"><div class="sech" style="margin:0 0 6px"><h3 style="margin:0">${esc(p.nombre)}</h3><span class="tag">${esc(p.estado)}</span></div><p class="hint" style="margin:0 0 10px">${esc(p.descripcion)}</p><p style="margin:0 0 6px">Lidera ${chip(p.lider)}</p>${p.apoyos.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:wrap">${chip(x[0])}<span style="font-size:15px;flex:1;min-width:160px">${esc(x[1])}</span></div>`).join('')}${(adm(S.me)||canEdit(p.lider))?`<button class="btn sec sm" style="margin-top:10px" data-act="proy" data-id="${p.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Aún no hay proyectos comunes.</div>'}`}};
+
+/* ----- Resumen del mes ----- */
+V.resumen={t:'Resumen del mes',r(){
+ const mk=st.res,[y,mo]=mk.split('-').map(Number),en=S.ent.filter(e=>e.fecha&&e.fecha.startsWith(mk));
+ const rows=S.areas.map(a=>{const x=en.filter(e=>e.areas.includes(a.id));return[a,x.length,x.filter(e=>e.estado==='hecho').length,x.filter(late).length]}).filter(r=>r[1]);
+ const months=[...new Set([mkey(TODAY),...S.ent.filter(e=>e.fecha).map(e=>e.fecha.slice(0,7)),...Object.keys(S.notas)])].sort().reverse();
+ const ds=S.dest.filter(d=>d.mes===mk),gr=S.gracias.filter(g=>g.fecha.startsWith(mk)),sin=S.areas.filter(a=>a.id!=='coord'&&!rows.find(r=>r[0].id===a.id));
+ return`<div class="sech"><h1>Resumen de ${MES[mo-1]} ${y}</h1><select class="sel" data-chg="resMes" aria-label="Mes">${months.map(m=>`<option ${m===mk?'selected':''} value="${m}">${MES[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('')}</select></div>
+ <div class="note"><b>Mensaje de Coordinación:</b> ${esc(S.notas[mk]||'Sin mensaje todavía.')} ${adm(S.me)?'<button class="btn sec sm" data-act="nota">Editar</button>':''}</div>
+ <div class="kpis lt" style="margin-bottom:18px">${[[en.length,'entregables'],[en.filter(e=>e.estado==='hecho').length,'hechos'],[en.filter(late).length,'atrasados'],[ds.length,'voluntarias del mes'],[gr.length,'agradecimientos']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+ <div class="scroll"><table><thead><tr><th>Área</th><th class="n">Entregables</th><th class="n">Hechos</th><th class="n">Atrasados</th><th style="width:30%">Cumplimiento</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${chip(r[0].id)}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td><div class="bar"><i style="width:${r[2]/r[1]*100}%;background:${esc(r[0].color)}"></i></div></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin entregables este mes.</td></tr>'}</tbody></table></div>
+ ${sin.length?`<p class="hint">Sin entregables en el mes: ${sin.map(a=>esc(a.nombre)).join(', ')}. Es la primera señal para conversar.</p>`:''}`}};
+
+/* ----- Reconocimientos ----- */
+V.reconocimientos={t:'Reconocimientos',r(){
+ const mk=mkey(TODAY);
+ return`<h1>Reconocimientos</h1><p class="hint">Ningún logro de WinE pasa sin nombre.</p>
+ <section class="sec"><h2>Voluntarias del mes · ${MES[TODAY.getMonth()]}</h2><p class="hint">Cada directora elige a una persona de su equipo.</p><div class="grid">${S.areas.filter(a=>a.id!=='coord').map(a=>{const d=S.dest.find(x=>x.mes===mk&&x.area===a.id);return`<div class="card" style="border-top:4px solid ${esc(a.color)}"><b>${d?esc(full(U(d.usuaria))):'Por elegir'}</b><div class="hint">${esc(a.nombre)}</div>${d?`<p style="margin:6px 0 0">${esc(d.motivo)}</p>`:isMine(a.id)?`<button class="btn sm" style="margin-top:8px" data-act="dest" data-id="${a.id}">Elegir</button>`:''}</div>`}).join('')}</div></section>
+ <section class="sec"><div class="sech"><h2>Muro de agradecimientos</h2><button class="btn" data-act="gracias">Agradecer a alguien</button></div>${S.gracias.length?`<div class="grid">${S.gracias.slice().reverse().map(g=>`<div class="card"><p style="margin:0 0 8px">“${esc(g.texto)}”</p><span class="hint">${esc(U(g.de).nombre)} → <b>${esc(U(g.para).nombre)}</b> · ${fdate(g.fecha)}</span></div>`).join('')}</div>`:invite('Cada viernes agradecemos. ¿A quién le das las gracias hoy?','Agradecer','gracias')}</section>`}};
+
+/* ----- Oportunidades ----- */
+V.oportunidades={t:'Oportunidades',r(){
+ const tipos=['Todas','Empleo','Mentoría','Curso','Beneficio'],l=S.oport.filter(o=>st.op==='Todas'||o.tipo===st.op);
+ return`<div class="sech"><div><h1>Oportunidades</h1><p class="hint">Exclusivas para voluntarias WinE: bolsa de trabajo, mentorías, cursos y beneficios de nuestras alianzas.</p></div>${anyEdit()?'<button class="btn" data-act="oport">Publicar oportunidad</button>':''}</div>
+ <div class="tabs">${tipos.map(t=>`<button class="${st.op===t?'on':''}" data-act="op" data-id="${t}">${t}</button>`).join('')}</div>
+ ${l.length?`<div class="grid">${l.map(o=>`<div class="card"><span class="tag">${esc(o.tipo)}</span><h3 style="margin-top:8px">${esc(o.titulo)}</h3><p class="hint" style="margin:0 0 6px">${esc(o.organizacion)}${o.cierre?' · cierra el '+fdate(o.cierre):''}</p><p style="margin:0">${esc(o.detalle)}</p>${safeUrl(o.enlace)?`<p style="margin:8px 0 0"><a href="${esc(safeUrl(o.enlace))}">Ver más</a></p>`:''}${anyEdit()?`<button class="btn sec sm" style="margin-top:10px" data-act="oport" data-id="${o.id}">Editar</button>`:''}</div>`).join('')}</div>`:anyEdit()?invite('¿Conoces una convocatoria, un curso o un puesto para las chicas? Publícalo aquí: es de lo que más valoran.','Publicar','oport'):'<div class="empty">Pronto publicaremos oportunidades en esta categoría.</div>'}`}};
+
+/* ----- Alianzas ----- */
+V.alianzas={t:'Alianzas',r(){
+ const can=adm(S.me)||canEdit('eve');
+ return`<div class="sech"><div><h1>Alianzas</h1><p class="hint">${adm(S.me)||dir(S.me)?'Las alianzas en conversación solo las ven directoras y Coordinación.':'Organizaciones aliadas y los beneficios que tienes por ser WinE.'}</p></div>${can?'<button class="btn" data-act="ali">Nueva alianza</button>':''}</div>
+ ${S.ali.length?`<div class="grid">${S.ali.map(a=>`<div class="card"><span class="tag" style="${a.estado==='Activa'?'background:#5fba93;color:#fff':''}">${esc(a.estado)}</span><h3 style="margin-top:8px">${esc(a.organizacion)}</h3><p style="margin:0">${esc(a.beneficio)}</p>${can?`<button class="btn sec sm" style="margin-top:10px" data-act="ali" data-id="${a.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Estamos construyendo nuestras primeras alianzas. Muy pronto verás aquí sus beneficios.</div>'}`}};
+
+/* ----- Artículos ----- */
+V.redaccion={t:'Artículos',r(){
+ const can=adm(S.me)||canEdit('red');
+ return`<div class="sech"><div><h1>Artículos de Redacción</h1><p class="hint">Todo lo que publica WinE, en un solo lugar.</p></div>${can?'<button class="btn" data-act="art">Agregar artículo</button>':''}</div>
+ ${S.art.length?`<div class="grid">${S.art.slice().sort((a,b)=>a.fecha<b.fecha?1:-1).map(a=>`<div class="card"><span class="hint">${fdate(a.fecha)} · ${esc(a.autora)}</span><h3 style="margin-top:6px">${esc(a.titulo)}</h3><p style="margin:0">${esc(a.resumen)}</p>${safeUrl(a.enlace)?`<p style="margin:8px 0 0"><a href="${esc(safeUrl(a.enlace))}">Leer artículo</a></p>`:''}${can?`<button class="btn sec sm" style="margin-top:10px" data-act="art" data-id="${a.id}">Editar</button>`:''}</div>`).join('')}</div>`:can?invite('Redacción: agreguen aquí los artículos ya publicados en Substack, con su enlace. Así cualquier voluntaria puede leerlos y compartirlos.','Agregar el primero','art'):'<div class="empty">Muy pronto, todos los artículos de WinE en un solo lugar.</div>'}`}};
+
+/* ----- Buzón ----- */
+V.buzon={t:'Buzón de ideas',r(){
+ return`<div class="sech"><div><h1>Buzón de ideas</h1><p class="hint">Sugerencias y proyectos que te gustaría hacer en WinE. Puedes enviarlas sin tu nombre.</p></div><button class="btn" data-act="buz">Enviar idea</button></div>
+ ${S.buzon.length?`<div class="scroll"><table class="stack"><thead><tr><th>Idea</th><th>Tipo</th><th>De</th><th>Estado</th></tr></thead><tbody>${S.buzon.slice().reverse().map(b=>`<tr><td data-l="Idea">${esc(b.texto)}</td><td data-l="Tipo">${esc(b.tipo)}</td><td data-l="De">${esc(b.de)}</td><td data-l="Estado">${adm(S.me)?`<select class="sel" data-chg="buz" data-id="${b.id}" aria-label="Estado">${['Recibida','En evaluación','Aprobada','Archivada'].map(s=>`<option ${s===b.estado?'selected':''}>${s}</option>`).join('')}</select>`:esc(b.estado)}</td></tr>`).join('')}</tbody></table></div>`:invite('El buzón está esperando la primera idea. ¿Qué te gustaría que WinE haga en 2027?','Enviar idea','buz')}`}};
+
+/* ----- Biblioteca ----- */
+V.biblioteca={t:'Biblioteca',r(){
+ return`<div class="sech"><div><h1>Biblioteca</h1><p class="hint">Documentos oficiales de WinE.</p></div>${adm(S.me)?'<button class="btn" data-act="doc">Agregar documento</button>':''}</div><div class="grid">${S.docs.map(d=>`<div class="card"><h3>${esc(d.titulo)}</h3><p class="hint" style="margin:0 0 10px">${esc(d.descripcion)}</p>${safeUrl(d.enlace)?`<a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(d.enlace))}">Abrir documento</a>`:'<span class="tag">Enlace pendiente</span>'} ${adm(S.me)?`<button class="btn sec sm" data-act="doc" data-id="${d.id}">Editar</button>`:''}</div>`).join('')}</div>`}};
+
+/* ----- Mi espacio ----- */
+V.mio={t:'Mi espacio',r(){
+ const q=st.q,mm=S.misMetas.filter(m=>m.trimestre===q),au=S.miAuto[q],m=S.me;
+ return`<h1>Mi espacio</h1><div class="grid">
+ <div class="cred"><img alt="WinE" src="${LOGO}"><div><b>${esc(full(m))}</b><span>${esc(rolTxt(m))}</span>${m.desde?`<div style="font-size:14px;margin-top:6px;opacity:.9">Parte de WinE desde ${fdate(m.desde)} ${m.desde.slice(0,4)}</div>`:''}</div></div>
+ <div class="card"><h3>Mis metas · ${esc(q)}</h3><p class="hint">Una o dos, acordadas con tu directora en la primera semana del trimestre.</p>${mm.map(x=>`<div class="row"><span style="flex:1">${esc(x.meta)}</span><button class="btn sec sm" data-act="borrarMiMeta" data-id="${x.id}">Quitar</button></div>`).join('')||'<div class="empty">Aún sin metas.</div>'}${mm.length<2?'<button class="btn sm" style="margin-top:10px" data-act="miMeta">Agregar meta</button>':''}</div>
+ ${m.rol==='voluntaria'?`<div class="card"><h3>Mi autoevaluación · ${esc(q)}</h3><p class="hint">5 minutos. No se promedia con tu nota: sirve para conversar con tu directora.</p>${au?`<p>Enviada. Promedio ${avg(au).toFixed(2)}.</p>`:''}<button class="btn sm" data-act="autoev">${au?'Volver a responder':'Responder'}</button></div>`:''}
+ ${S.pulso.abierto?`<div class="card" style="border-top:4px solid #5fba93"><h3>Pulso de clima</h3><p class="hint">Anónimo, 5 minutos. Nos ayuda a saber cómo te sientes en WinE.</p>${S.pulso.ya?'<p>¡Gracias! Ya respondiste.</p>':'<button class="btn sm ok" data-act="pulso">Responder</button>'}</div>`:''}
+ <div class="card"><h3>¿Necesitas una pausa?</h3><p class="hint">Hasta 3 meses, una por año. Avisa 7 días antes (salud o fuerza mayor: hasta 48 h después). Durante la pausa tu cargo se reserva.</p>${S.misPausas.map(p=>`<div class="row">${esc(p.causal)} · ${fdate(p.inicio)} a ${fdate(p.retorno)} <span class="tag">${esc(p.etapa)}</span></div>`).join('')}<button class="btn sm" data-act="pausa">Solicitar pausa</button></div>
+ <div class="card"><h3>Mi cuenta</h3><p class="hint">Tu usuario es ${esc(m.correo)}.</p><button class="btn sec sm" data-act="clave">Cambiar mi clave</button></div></div>`}};
+
+/* ----- Talento ----- */
+const qs=()=>{const out=['2026-T4'],y=TODAY.getFullYear();for(let a=2027;a<=Math.max(2027,y);a++)for(let t=1;t<=4;t++)out.push(a+'-T'+t);return out};
+V.talento={t:'Talento',show:()=>zona(S.me),r(){
+ const fl=tal(S.me),tabs=fl?[['eval','Evaluación'],['alert','Alertas y seguimiento'],['fichas','Fichas de ingreso'],['dirx','Directorio'],['cumple','Cumpleaños'],['pausas','Pausas'],['pulso','Pulso de clima']]:[['eval','Evaluación de mi equipo'],['alert','Alertas de mi equipo'],['pausas','Pausas de mi equipo']];
+ if(!tabs.find(t=>t[0]===st.tab))st.tab='eval';
+ if(!S.gest||!S.priv)return lockView();
+ return`<h1>${fl?'Talento y Cultura':'Mi equipo'}</h1><p class="hint">Información confidencial. Cada directora ve solo su área; Talento, Coordinación y Presidencia ven todas.</p>
+ <div class="tabs">${tabs.map(t=>`<button class="${st.tab===t[0]?'on':''}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>${T[st.tab]()}`}};
+const lockView=()=>`<div class="lock card"><div class="av" style="background:#6f92f7;margin:0 auto 12px">🔒</div><h2>Zona de gestión</h2><p class="hint">Evaluaciones, fichas y seguimiento son confidenciales. Ingresa tu clave de gestión para verlos.</p><button class="btn" data-act="unlock">Ingresar clave de gestión</button>${S.me.tieneGestion?'':'<p class="hint" style="margin-top:12px">Aún no tienes clave de gestión. Pídesela a Coordinación General.</p>'}</div>`;
+const T={};
+const vols=()=>S.users.filter(u=>u.rol==='voluntaria'&&u.activa&&(tal(S.me)||u.area===S.me.area));
+T.eval=()=>{const q=st.q,ev=S.priv.evals[q]||{},vs=vols(),au=S.priv.autos[q]||{};
+ const lv=vs.map(v=>nivel(avg(ev[v.id]))[0]),cnt=k=>lv.filter(x=>x===k).length;
+ return`<div class="sech"><select class="sel" data-chg="q" aria-label="Trimestre">${qs().map(x=>`<option ${x===q?'selected':''}>${x}</option>`).join('')}</select><span class="hint">${q==='2026-T4'?'Evaluación piloto. ':''}Pesos: Compromiso 20 %, Cumplimiento 25 %, Comunicación 20 %, Proactividad 20 %, Iniciativa 15 %.</span></div>
+ <div class="kpis lt" style="margin-bottom:14px">${[['Certificado','verde'],['Cumple','amarillo'],['Plan de mejora','rojo'],['Sin evaluar','gris']].map(k=>`<div class="kpi"><b class="${k[1]}">${cnt(k[0])}</b><span>${k[0]}</span></div>`).join('')}</div>
+ ${vs.length?`<div class="scroll"><table><thead><tr><th>Voluntaria</th><th>Área</th>${CRIT.map((c,i)=>`<th title="${c}">${c.split(' ')[0].slice(0,6)}. ${W[i]*100}%</th>`).join('')}<th class="n">Promedio</th><th>Nivel</th><th class="n">Autoev.</th></tr></thead><tbody>${vs.map(v=>{const c=ev[v.id]||[0,0,0,0,0],p=avg(ev[v.id]),n=nivel(p),f=adm(S.me)||(dir(S.me)&&S.me.area===v.area);
+ return`<tr><td><b>${esc(full(v))}</b></td><td><span class="dots"><i style="background:${esc(A(v.area).color)}"></i></span> ${esc(A(v.area).nombre)}</td>${c.map((x,i)=>`<td>${f?`<select class="sel" data-chg="ev" data-id="${v.id}" data-i="${i}" aria-label="${CRIT[i]} de ${esc(v.nombre)}"><option value="0">–</option>${[1,2,3,4,5].map(k=>`<option ${k===x?'selected':''}>${k}</option>`).join('')}</select>`:(x||'–')}</td>`).join('')}<td class="n"><b>${p==null?'—':p.toFixed(2)}</b></td><td><span class="sem ${n[1]}">${n[0]}</span></td><td class="n">${au[v.id]&&avg(au[v.id])?avg(au[v.id]).toFixed(2):'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay voluntarias registradas en el portal. Se suman al aprobar sus fichas de ingreso.</div>'}
+ <p class="hint">Certificado: 4,25 o más (85 %). Cumple: 3,00 a 4,24. Plan de mejora: menos de 3,00. Una nota baja aislada no implica salida.</p>`};
+T.alert=()=>{const q=st.q,ev=S.priv.evals[q]||{},al=[];
+ vols().forEach(v=>{const d=days(v.ultimaActividad||v.desde),p=avg(ev[v.id]);if(d>=15)al.push([v,'rojo',`${d} días sin entrar al portal: conviene escribirle`]);else if(d>=10)al.push([v,'amarillo',`${d} días sin entrar al portal`]);if(p!=null&&p<3)al.push([v,'rojo','Plan de mejora en '+q]);if(p==null)al.push([v,'gris','Sin evaluación en '+q])});
+ return`<div class="note">Proceso de los Lineamientos: identificar el problema, comunicarlo, conversar, definir expectativas, período de mejora, seguimiento, nueva evaluación y decisión.</div>
+ ${al.length?`<div class="grid">${al.map(([v,c,t])=>{const k=S.priv.casos[v.id];return`<div class="card" style="border-left:5px solid ${c==='rojo'?'var(--bad)':c==='amarillo'?'var(--warn)':'var(--line)'}"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${esc(A(v.area).color)}">${ini(v.nombre)}</div><div><b>${esc(full(v))}</b><div class="hint">${esc(A(v.area).nombre)}</div></div></div><p style="margin:10px 0 6px" class="sem ${c}">${esc(t)}</p><p class="hint" style="margin:0 0 10px">${k?`Seguimiento: paso ${k.pasos.filter(Boolean).length} de 8${k.decision?' · '+esc(k.decision):''}`:'Sin seguimiento abierto'}</p><button class="btn sec sm" data-act="caso" data-id="${v.id}">${k?'Ver':'Abrir'} seguimiento</button></div>`}).join('')}</div>`:'<div class="empty">Todo en orden. Sin alertas por ahora 💜</div>'}`};
+T.fichas=()=>`<div class="note">Enlace de la ficha para nuevas voluntarias: <b>${esc(S.config.urlFicha||'se activa al publicar el portal')}</b> ${S.config.urlFicha?'<button class="btn sec sm" data-act="copiar" data-id="ficha">Copiar</button>':''}${S.priv.carpetaPrivada?` · <a href="${esc(S.priv.carpetaPrivada)}">Abrir carpeta privada</a>`:''}</div>
+ ${S.priv.fichas&&S.priv.fichas.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Contacto</th><th>Área</th><th>Disponibilidad</th><th></th></tr></thead><tbody>${S.priv.fichas.map(f=>`<tr><td data-l="Nombre"><b>${esc(f.nombre+' '+f.apellido)}</b><div class="hint">${fdate(f.fecha)}${safeUrl(f.foto)?` · <a href="${esc(f.foto)}">foto</a>`:''}${safeUrl(f.linkedin)?` · <a href="${esc(f.linkedin)}">LinkedIn</a>`:''}</div></td><td data-l="Contacto">${esc(f.correo)}<br>${esc(f.telefono)}</td><td data-l="Área">${chip(f.area)}</td><td data-l="Disponibilidad">${esc(f.disponibilidad)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ok sm" data-act="aprobar" data-id="${f.id}">Aprobar y enviar acceso</button><button class="btn sec sm" data-act="archivar" data-id="${f.id}">Archivar</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No hay fichas pendientes.</div>'}`;
+T.dirx=()=>`<p class="hint">Talento, Coordinación y Presidencia pueden cambiar de área a una voluntaria o desactivarla.</p><div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th>Última actividad</th><th>Activa</th></tr></thead><tbody>${S.users.filter(u=>u.rol==='voluntaria').map(u=>`<tr><td data-l="Nombre"><b>${esc(full(u))}</b></td><td data-l="Área"><select class="sel" data-chg="uArea" data-id="${u.id}" aria-label="Área">${areaOpts().map(o=>`<option value="${o[0]}" ${o[0]===u.area?'selected':''}>${esc(o[1])}</option>`).join('')}</select></td><td data-l="Actividad">${u.ultimaActividad?'hace '+days(u.ultimaActividad)+' días':'—'}</td><td data-l="Activa"><input type="checkbox" data-chg="uActiva" data-id="${u.id}" ${u.activa?'checked':''} aria-label="Activa"></td></tr>`).join('')||'<tr><td colspan="4" class="hint">Aún no hay voluntarias registradas.</td></tr>'}</tbody></table></div>`;
+T.cumple=()=>{const C=S.priv.cumples||[],L=C.map(c=>({u:U(c.id),m:+c.c.slice(3),d:+c.c.slice(0,2),e:c.edad})).sort((a,b)=>a.m-b.m||a.d-b.d);const sin=S.users.filter(u=>u.activa&&!C.some(c=>c.id===u.id));
+ const R=[['Menos de 20',0,19],['20 a 24',20,24],['25 a 29',25,29],['30 a 34',30,34],['35 o más',35,200]],con=C.filter(c=>c.edad!=null);
+ return`<p class="hint">Para el saludo de cada lunes y para conocer al equipo por edades. Sale de la ficha de ingreso; si falta, puedes agregarlo aquí.</p>
+ ${con.length?`<div class="card" style="margin-bottom:16px"><h3>Por edades · ${con.length} con fecha completa</h3>${R.map(r=>{const n=con.filter(c=>c.edad>=r[1]&&c.edad<=r[2]).length;return`<div class="row"><span style="width:110px;flex:none">${r[0]}</span><div class="bar" style="flex:1"><i style="width:${n/con.length*100}%;background:#6f92f7"></i></div><b class="n" style="width:30px;text-align:right">${n}</b></div>`}).join('')}</div>`:''}
+ <div class="grid">${MES.map((m,i)=>{const x=L.filter(z=>z.m===i+1);return x.length?`<div class="card"><h3>${m[0].toUpperCase()+m.slice(1)}</h3>${x.map(z=>`<div class="row"><span class="dt">${z.d}</span><span style="flex:1">${esc(full(z.u))}${z.e!=null?` <span class="hint">${z.e} años</span>`:''}</span><span class="dots"><i style="background:${esc(A(z.u.area).color)}"></i></span></div>`).join('')}</div>`:''}).join('')||'<div class="empty">Aún no hay cumpleaños registrados.</div>'}</div>
+ ${sin.length?`<section class="sec" style="margin-top:20px"><h3>Sin fecha de nacimiento</h3><div class="card">${sin.map(u=>`<div class="row"><span style="flex:1">${esc(full(u))} <span class="hint">${esc(A(u.area).nombre)}</span></span><button class="btn sec sm" data-act="cumple" data-id="${u.id}">Agregar</button></div>`).join('')}</div></section>`:''}`};
+const ETAPAS=['Solicitada','Verificada por Talento','Opinión de la dirección','Autorizada por Dirección General','Comunicada y registrada','No aprobada'];
+T.pausas=()=>`<p class="hint">Hasta 3 meses continuos, una por año. Durante la pausa se reserva el cargo y los meses no suman para la constancia.</p>${S.priv.pausas.length?`<div class="scroll"><table class="stack"><thead><tr><th>Voluntaria</th><th>Causal</th><th>Periodo</th><th>Pendientes</th><th>Etapa</th></tr></thead><tbody>${S.priv.pausas.map(p=>`<tr><td data-l="Voluntaria">${esc(full(U(p.usuaria)))}</td><td data-l="Causal">${esc(p.causal)}<div class="hint">${esc(p.motivo)}</div></td><td data-l="Periodo">${fdate(p.inicio)} a ${fdate(p.retorno)}</td><td data-l="Pendientes">${esc(p.pendientes)}</td><td data-l="Etapa">${tal(S.me)?`<select class="sel" data-chg="etapa" data-id="${p.id}" aria-label="Etapa">${ETAPAS.map(s=>`<option ${s===p.etapa?'selected':''}>${s}</option>`).join('')}</select>`:esc(p.etapa)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No hay pausas solicitadas. Las voluntarias las piden desde Mi espacio.</div>'}`;
+const AFIR=[['Pertenecer','Me siento parte de WinE, no solo de mi área.'],['Pertenecer','Conozco a voluntarias de otras áreas.'],['Orgullo','Me enorgullece decir que soy voluntaria WinE.'],['Orgullo','Comparto en mis redes lo que hacemos.'],['Aporte','Sé para qué sirve mi trabajo en WinE.'],['Aporte','Mis ideas son escuchadas y tomadas en cuenta.']];
+T.pulso=()=>{const r=S.priv.pulso,ab=S.pulso.abierto;
+ const ctl=`<p style="margin-top:14px">${ab?'<button class="btn dan sm" data-act="pulsoAbrir" data-id="0">Cerrar pulso</button>':'<button class="btn ok sm" data-act="pulsoAbrir" data-id="1">Abrir nueva ronda del pulso</button>'}</p>`;
+ if(!r||!r.n)return`<div class="note">${ab?`El pulso de ${esc(r&&r.ronda||'')} está abierto: cada voluntaria lo responde desde Mi espacio, de forma anónima.`:'El pulso está cerrado. Al abrir una ronda, todas lo verán en Mi espacio.'}</div><div class="empty">Aún no hay respuestas en esta ronda.</div>${ctl}`;
+ const nps=Math.round((r.promotoras-r.detractoras)/r.n*100);
+ return`<div class="kpis lt" style="margin-bottom:14px"><div class="kpi"><b>${nps}</b><span>índice de recomendación</span></div><div class="kpi"><b>${r.n}</b><span>respuestas · ronda ${esc(r.ronda)}</span></div></div>${AFIR.map((a,i)=>`<div class="row"><span style="flex:1">${esc(a[1])} <span class="tag">${a[0]}</span></span><div class="bar" style="width:30%"><i style="width:${r.af[i]/5*100}%;background:#5fba93"></i></div><b class="n">${r.af[i].toFixed(1)}</b></div>`).join('')}<h3 style="margin-top:16px">¿Qué haría que te sientas más parte de WinE?</h3>${r.abiertas.map(x=>`<div class="row">${esc(x)}</div>`).join('')||'<p class="hint">Sin comentarios.</p>'}${ctl}`};
+
+/* ----- Administración ----- */
+V.admin={t:'Administración',show:()=>adm(S.me),r(){
+ if(!S.gest)return lockView();
+ const tb=st.adm;
+ return`<h1>Administración</h1><div class="tabs">${[['users','Directorio y accesos'],['areas','Áreas y directoras'],['enlaces','Enlaces del portal'],['trasp','Guía de traspaso']].map(t=>`<button class="${tb===t[0]?'on':''}" data-act="admt" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>${ADM[tb]()}`}};
+const ADM={};
+ADM.users=()=>`<div class="sech"><span class="hint">La <b>clave de gestión</b> abre la zona de edición, evaluaciones y datos privados. Tú la asignas y se la pasas a cada directora por WhatsApp.</span><button class="btn" data-act="nuevaU">Nueva usuaria</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Área</th><th>Acceso</th><th>Clave de gestión</th><th>Talento</th></tr></thead><tbody>${S.users.map(u=>`<tr><td data-l="Nombre"><b>${esc(full(u))}</b>${u.activa?'':' <span class="tag">inactiva</span>'}<div class="hint">${esc(u.correo||'')}</div></td>
+ <td data-l="Rol"><select class="sel" data-chg="uRol" data-id="${u.id}" aria-label="Rol" ${u.id===S.me.id?'disabled':''}>${[['voluntaria','Voluntaria'],['directora','Directora'],['coord','Coordinación General'],['presi','Presidencia']].map(o=>`<option value="${o[0]}" ${o[0]===u.rol?'selected':''}>${o[1]}</option>`).join('')}</select></td>
+ <td data-l="Área"><select class="sel" data-chg="uArea" data-id="${u.id}" aria-label="Área">${areaOpts().map(o=>`<option value="${o[0]}" ${o[0]===u.area?'selected':''}>${esc(o[1])}</option>`).join('')}</select></td>
+ <td data-l="Acceso"><span class="tag">${u.pendienteClave?'Sin entrar aún':'Activo'}</span> <button class="btn sec sm" data-act="acceso" data-id="${u.id}">${u.pendienteClave?'Enviar acceso':'Nueva clave'}</button></td>
+ <td data-l="Gestión">${u.rol==='voluntaria'&&!u.accTalento?'<span class="hint">No aplica</span>':`<span class="tag">${u.tieneGestion?'Asignada':'Falta'}</span> <button class="btn sec sm" data-act="claveG" data-id="${u.id}">${u.tieneGestion?'Cambiar':'Asignar'}</button>`}</td>
+ <td data-l="Talento"><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="uAccTal" data-id="${u.id}" ${u.accTalento||tal(u)?'checked':''} ${adm(u)||(dir(u)&&u.area==='talento')?'disabled':''}>Acceso a Talento</label></td></tr>`).join('')}</tbody></table></div>
+ <p class="hint">“Acceso a Talento” permite que una voluntaria de Talento vea fichas y evaluaciones cuando la directora no puede. También necesita clave de gestión.</p>`;
+ADM.areas=()=>`<div class="sech"><span class="hint">Al elegir una directora, su rol y su área se actualizan solos.</span><button class="btn" data-act="nuevaArea">Nueva área</button></div><div class="scroll"><table class="stack"><thead><tr><th>Área</th><th>Color</th><th>Directora</th></tr></thead><tbody>${S.areas.map(a=>`<tr><td data-l="Área"><input class="in" data-chg="aNom" data-id="${a.id}" value="${esc(a.nombre)}" aria-label="Nombre del área"></td><td data-l="Color"><input type="color" data-chg="aCol" data-id="${a.id}" value="${esc(a.color)}" aria-label="Color" style="width:52px;height:40px;border:0;background:none"></td><td data-l="Directora"><select class="sel" data-chg="aDir" data-id="${a.id}" aria-label="Directora"><option value="">Sin directora</option>${S.users.filter(u=>u.activa).map(u=>`<option value="${u.id}" ${u.id===a.directora?'selected':''}>${esc(full(u))}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+ADM.enlaces=()=>`<div class="card" style="max-width:720px"><h3>Enlaces cortos</h3><p class="hint">Pega aquí la dirección de GitHub Pages del portal (o un enlace corto de tinyurl.com). Es la que aparece en los correos de acceso y en la sección de fichas.</p>
+ <div class="f"><label for="e1">Enlace corto del portal</label><input class="in" id="e1" value="${esc(S.config.urlCorta)}" placeholder="https://wineperu.github.io/portal/"></div>
+ <div class="f"><label for="e2">Enlace corto de la ficha de ingreso</label><input class="in" id="e2" value="${esc(S.config.urlFichaCorta)}" placeholder="https://wineperu.github.io/portal/?p=ficha"></div>
+ <button class="btn" data-act="enlaces">Guardar enlaces</button>
+ <p class="hint" style="margin-top:14px">Dirección completa del portal: ${esc(S.config.urlPortal&&!S.config.urlCorta?S.config.urlPortal:'(ver en Implementar → Administrar implementaciones)')}<br>La ficha es la misma dirección terminada en <b>?p=ficha</b>.</p></div>`;
+ADM.trasp=()=>`<div class="card"><h3>Cuando cambie la Coordinación General</h3><ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Entregar a la nueva coordinadora el correo y la clave de la cuenta coordinacion.general.wineperu@gmail.com, junto con Presidencia.</li><li>Ella cambia la clave del Gmail y activa la verificación en dos pasos.</li><li>En Directorio y accesos: crear su usuaria con rol Coordinación General, enviarle acceso y asignarle clave de gestión.</li><li>Pasar a la coordinadora saliente a Voluntaria o desactivarla.</li><li>Revisar Áreas y directoras: que cada área tenga directora y color.</li><li>Si alguien pierde todo acceso: abrir script.google.com con la cuenta de coordinación, poner su correo en la función rescatarAcceso y ejecutarla.</li><li>Nada de esto requiere tocar el código.</li></ol></div>`;
+
+/* ======================= NAVEGACIÓN Y PANTALLAS ======================= */
+const ORDER=[['inicio'],['metas'],['calendario'],['areas'],['proyectos'],['resumen'],['sep','Comunidad'],['reconocimientos'],['oportunidades'],['alianzas'],['redaccion'],['buzon'],['biblioteca'],['sep','Personal'],['mio'],['talento'],['admin']];
+function go(v){st.v=v;if(v==='areas')st.area=null;render();window.scrollTo(0,0);if(Date.now()-lastSync>20000){lastSync=Date.now();call('state').then(render).catch(()=>{})}}
+function render(){
+ $('#boot').hidden=true;
+ if(MODO==='ficha'){renderFicha();return}
+ if(!S){$('#login').hidden=false;$('#app').hidden=true;return}
+ TODAY=pd(S.hoy);st.cal=st.cal||mkey(TODAY);st.res=st.res||mkey(TODAY);st.q=st.q||qkey(TODAY);
+ $('#login').hidden=true;$('#app').hidden=false;
+ if(S.me.debeCambiar){$('#nav').innerHTML='';$('#who').innerHTML='';$('#view').innerHTML=claveView(true);bindClave(true);return}
+ const ok=k=>V[k]&&(!V[k].show||V[k].show());
+ const v=ok(st.v)?st.v:'inicio';st.v=v;
+ $('#who').innerHTML=`<span><b>${esc(S.me.nombre)}</b> · ${esc(rolTxt(S.me))}</span>${zona(S.me)?(S.gest?'<button class="btn sm gon" data-act="lockG" title="Cerrar zona de gestión">Gestión abierta ✓</button>':'<button class="btn sm" data-act="unlock">🔒 Zona de gestión</button>'):''}<button class="btn sm" data-act="logout">Salir</button>`;
+ $('#nav').innerHTML=ORDER.map(o=>o[0]==='sep'?`<span class="sep">${o[1]}</span>`:ok(o[0])?`<button data-go="${o[0]}" class="${o[0]===v?'on':''}" ${o[0]===v?'aria-current="page"':''}>${esc(o[0]==='talento'&&!tal(S.me)?'Mi equipo':V[o[0]].t)}</button>`:'').join('');
+ $('#view').innerHTML=V[v].r();
+}
+const pwF=(id,l,ac)=>`<div class="f"><label for="${id}">${l}</label><div class="pw"><input class="in" id="${id}" type="password" required autocomplete="${ac}"><button type="button" class="eye" data-eye="${id}" aria-label="Mostrar clave">👁</button></div></div>`;
+const claveView=first=>`<div class="card" style="max-width:520px;margin:20px auto"><h1>${first?'Crea tu clave':'Cambiar mi clave'}</h1>${first?`<p>Hola, ${esc(S.me.nombre)} 💜 Antes de entrar, reemplaza tu clave temporal por una tuya.</p>`:''}<form id="cform2">${pwF('c1','Clave actual'+(first?' (la temporal del correo)':''),'current-password')}${pwF('c2','Nueva clave (mínimo 8 caracteres)','new-password')}${pwF('c3','Repite la nueva clave','new-password')}<label class="hint" style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input type="checkbox" id="cver"> Mostrar las claves</label><p class="err" id="cerr"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="cbtn">Guardar clave</button>${first?'<button type="button" class="btn sec" data-act="logout">Salir</button>':'<button type="button" class="btn sec" data-close="#mod">Cancelar</button>'}</div></form></div>`;
+function bindClave(first){
+ $('#cver').onchange=e=>['c1','c2','c3'].forEach(i=>$('#'+i).type=e.target.checked?'text':'password');
+ $('#cform2').onsubmit=async ev=>{ev.preventDefault();const b=$('#cbtn');if(b.disabled)return;$('#cerr').textContent='';
+  if($('#c2').value.length<8){$('#cerr').textContent='La nueva clave debe tener al menos 8 caracteres.';return}
+  if($('#c2').value!==$('#c3').value){$('#cerr').textContent='Las claves nuevas no coinciden.';return}
+  b.disabled=true;b.textContent='Guardando…';
+  try{await run('cambiarClave',{actual:$('#c1').value,nueva:$('#c2').value},'Clave actualizada');closeM()}catch(e){if($('#cerr')){$('#cerr').textContent=e.message;b.disabled=false;b.textContent='Guardar clave'}}}}
+
+/* ----- Ficha de ingreso (pública) ----- */
+let fichaAreas=null;
+const fechaSel=px=>{const y=new Date().getFullYear();return`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.2fr);gap:8px"><select class="in" id="${px}_cd" aria-label="Día" required><option value="">Día</option>${[...Array(31)].map((x,i)=>`<option value="${pad(i+1)}">${i+1}</option>`).join('')}</select><select class="in" id="${px}_cm" aria-label="Mes" required><option value="">Mes</option>${MES.map((m,i)=>`<option value="${pad(i+1)}">${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select><select class="in" id="${px}_cy" aria-label="Año" required><option value="">Año</option>${[...Array(y-14-1940+1)].map((x,i)=>`<option>${y-14-i}</option>`).join('')}</select></div>`};
+function renderFicha(){
+ $('#login').hidden=true;$('#app').hidden=false;$('#nav').innerHTML='';$('#who').innerHTML='';
+ if(!fichaAreas){$('#view').innerHTML='<p class="hint">Cargando…</p>';call('fichaInfo').then(d=>{fichaAreas=d.areas;renderFicha()}).catch(e=>$('#view').innerHTML=`<p class="err">${esc(e.message)}</p>`);return}
+ $('#view').innerHTML=`<div style="max-width:640px;margin:0 auto"><h1>¡Bienvenida a WinE!</h1><p>Completa tu ficha de ingreso. La pedimos una sola vez y con ella creamos tu acceso al portal exclusivo de voluntarias.</p>
+ <form id="ficha" class="card"><div class="grid" style="gap:0 16px"><div class="f"><label for="fi_n">Nombres *</label><input class="in" id="fi_n" required autocomplete="given-name"></div><div class="f"><label for="fi_a">Apellidos *</label><input class="in" id="fi_a" required autocomplete="family-name"></div></div>
+ <div class="f"><label for="fi_tel">Teléfono *</label><input class="in" id="fi_tel" type="tel" required autocomplete="tel"></div>
+ <div class="f"><label for="fi_mail">Correo electrónico *</label><input class="in" id="fi_mail" type="email" required autocomplete="email"><span class="hint">Será tu usuario del portal.</span></div>
+ <div class="f"><label for="fi_li">Perfil de LinkedIn (opcional)</label><input class="in" id="fi_li" type="url" placeholder="https://www.linkedin.com/in/…"></div>
+ <div class="f"><span class="lab">Fecha de nacimiento *</span>${fechaSel('fi')}<span class="hint">Para saludarte en tu día 🎂. Tu año de nacimiento solo lo ve Talento y Cultura.</span></div>
+ <div class="f"><label for="fi_ar">Área a la que ingresas *</label><select class="in" id="fi_ar">${fichaAreas.map(a=>`<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join('')}</select></div>
+ <div class="f"><label for="fi_d">¿Cuánto tiempo puedes dedicar? *</label><input class="in" id="fi_d" required placeholder="Por ejemplo, 3 horas por semana"></div>
+ <div class="f"><label for="fi_f">Foto (opcional)</label><input class="in" id="fi_f" type="file" accept="image/*"></div>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;font-size:15px"><input type="checkbox" id="fi_ok" required style="margin-top:5px;width:20px;height:20px;flex:none"><span>Autorizo a la Asociación Women in Economics Perú a usar estos datos solo para fines de comunicación y gestión del voluntariado. Puedo retirar mi autorización cuando quiera escribiendo a talento.wineperu@gmail.com.</span></label>
+ <p class="err" id="ferr"></p><button class="btn" id="fbtn">Enviar ficha</button><p class="hint">Tus datos se guardan con acceso restringido, en línea con la Ley N.° 29733 de Protección de Datos Personales.</p></form></div>`;
+ $('#ficha').onsubmit=async ev=>{ev.preventDefault();const b=$('#fbtn');b.disabled=true;$('#ferr').textContent='';
+  try{const foto=await leerFoto($('#fi_f').files[0]);
+   busy(true);await call('ficha',{nombre:$('#fi_n').value,apellido:$('#fi_a').value,telefono:$('#fi_tel').value,correo:$('#fi_mail').value,linkedin:$('#fi_li').value,cumpleanos:$('#fi_cy').value+'-'+$('#fi_cm').value+'-'+$('#fi_cd').value,area:$('#fi_ar').value,disponibilidad:$('#fi_d').value,foto,consentimiento:$('#fi_ok').checked});busy(false);
+   $('#view').innerHTML='<div class="card" style="max-width:560px;margin:20px auto;text-align:center"><h1>¡Gracias! 💜</h1><p>Recibimos tu ficha. Talento y Cultura la revisará y te llegará un correo con tu acceso al portal de voluntarias WinE.</p></div>'}
+  catch(e){busy(false);b.disabled=false;$('#ferr').textContent=e.message}}}
+function leerFoto(file){return new Promise((res,rej)=>{if(!file)return res(null);if(!/^image\//.test(file.type))return rej(new Error('La foto debe ser una imagen.'));
+ const r=new FileReader();r.onerror=()=>rej(new Error('No se pudo leer la foto.'));r.onload=()=>{const img=new Image();img.onerror=()=>rej(new Error('No se pudo leer la foto.'));img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res({data:c.toDataURL('image/jpeg',.85).split(',')[1]})};img.src=r.result};r.readAsDataURL(file)})}
+
+/* ======================= ACCIONES ======================= */
+const ACT={
+ unlock(){quiet(unlock())},
+ lockG(){quiet(run('bloquear',{},'Zona de gestión cerrada'))},
+ async logout(){try{await call('logout')}catch(e){}saveTok(null);S=null;st.v='inicio';render()},
+ fil(d){st.fil=d.id?(st.fil.includes(d.id)?st.fil.filter(x=>x!==d.id):[...st.fil,d.id]):[];render()},
+ mes(d){const[y,m]=st.cal.split('-').map(Number);st.cal=mkey(new Date(y,m-1+Number(d.id),1));render()},
+ area(d){st.area=d.id||null;render();window.scrollTo(0,0)},
+ tab(d){st.tab=d.id;render()},admt(d){st.adm=d.id;render()},op(d){st.op=d.id;render()},
+ ent(d){const e=d.id&&S.ent.find(x=>x.id===d.id);
+  if(e&&!e.areas.some(canEdit)&&!adm(S.me)){info(e.titulo,`<p>${e.areas.map(chip).join(' ')}</p><p>${fdate(e.fecha)} · ${esc(respTxt(e.responsable)||'Sin responsable')} · <span class="tag">${esc(e.estado)}</span></p>`);return}
+  const def=d.area||(adm(S.me)?'coord':S.me.area);
+  form(e?'Editar entregable':'Nuevo entregable',[{k:'titulo',l:'Qué se entrega',v:e&&e.titulo,req:1},{k:'fecha',l:'Fecha (déjala vacía si aún no tiene)',type:'date',v:e&&e.fecha},{k:'areas',l:'Áreas que participan',type:'multi',o:S.areas.map(a=>[a.id,a.nombre]),v:e?e.areas:[def],req:1},{k:'responsable',l:'Responsable',type:'select',o:[['','Por asignar']],v:''},{k:'estado',l:'Estado',type:'select',o:[['pendiente','Pendiente'],['en curso','En curso'],['hecho','Hecho']],v:e&&e.estado}],
+   o=>run('guardarEntregable',{...o,id:e&&e.id,proyecto:e&&e.proyecto},'Entregable guardado'),
+   e?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarEnt" data-id="${e.id}">Borrar</button></p>`:'');
+  const fill=()=>{const sel=$('#fm_responsable');if(!sel)return;const cur=sel.dataset.v!==undefined?sel.value:(e&&e.responsable||'');sel.dataset.v=1;
+   const ars=[...document.querySelectorAll('#fm_areas input:checked')].map(i=>i.value);
+   const grp=ars.map(a=>{const m=S.users.filter(u=>u.area===a&&u.activa);return m.length?`<optgroup label="${esc(A(a).nombre)}">${m.map(u=>`<option value="${u.id}">${esc(full(u))}</option>`).join('')}</optgroup>`:''}).join('');
+   const legacy=cur&&cur!=='Por asignar'&&!S.users.some(u=>u.id===cur)?`<option value="${esc(cur)}">${esc(cur)} (aún sin cuenta en el portal)</option>`:'';
+   sel.innerHTML='<option value="">Por asignar</option>'+legacy+grp;sel.value=[...sel.options].some(o=>o.value===cur)?cur:''};
+  fill();$('#fm_areas').addEventListener('change',fill)},
+ borrarEnt(d){closeM();quiet(run('borrarEntregable',{id:d.id},'Entregable borrado'))},
+ meta(d){const m=d.id&&S.metas.find(x=>x.id===d.id);
+  form(m?'Editar meta':'Nueva meta 2027',[{k:'meta',l:'Meta',v:m&&m.meta,req:1},{k:'indicador',l:'Cómo se mide',v:m&&m.indicador},{k:'base',l:'Línea base (valor de partida, opcional)',type:'number',v:m&&m.base},{k:'objetivo',l:'Valor a lograr',type:'number',v:m&&m.objetivo},{k:'unidad',l:'Unidad',v:m&&m.unidad,ph:'seguidores, eventos, soles…'},{k:'area',l:'Área responsable',type:'select',o:areaOpts(1),v:m&&m.area},{k:'responsable',l:'Responsable',type:'select',o:cargos(m&&m.responsable),v:m&&m.responsable}],
+   o=>run('guardarMeta',{...o,id:m&&m.id},'Meta guardada'),m?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarMeta" data-id="${m.id}">Borrar meta</button></p>`:'')},
+ borrarMeta(d){closeM();quiet(run('borrarMeta',{id:d.id},'Meta borrada'))},
+ sugerida(d){const s=SUGERIDAS[d.id];quiet(run('guardarMeta',{meta:s[0],indicador:s[1],base:s[2],objetivo:s[3],unidad:s[4],area:s[5],responsable:''},'Meta agregada'))},
+ avMeta(d){const m=S.metas.find(x=>x.id===d.id);form('Actualizar avance',[{k:'avance',l:`Valor actual (${m.unidad||'número'})`,type:'number',v:m.avance,req:1}],o=>run('avanceMeta',{id:m.id,avance:o.avance},'Avance actualizado'),`<p class="hint">${esc(m.meta)}${m.base!=null?' · partimos de '+esc(m.base):''}</p>`)},
+ editArea(d){const a=A(d.id);form('Objetivo y plan · '+a.nombre,[{k:'objetivo',l:'Objetivo 2027',type:'textarea',v:a.objetivo},{k:'plan',l:'Plan por etapas',type:'textarea',rows:6,h:'Una línea por etapa, así: Ene. 2027 | Qué se hace',v:a.plan.map(p=>p.join(' | ')).join('\n')}],
+  o=>run('guardarArea',{id:a.id,objetivo:o.objetivo,plan:o.plan.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[x,...y]=l.split('|');return[x.trim(),y.join('|').trim()]})},'Área actualizada'))},
+ logro(d){const a=A(d.id);form('Lo que ya logramos · '+a.nombre,[{k:'t',l:'¿Qué lograron?',type:'textarea',req:1,h:'Por ejemplo: Webinar de economía feminista con 120 asistentes.'},{k:'f',l:'Fecha',type:'date',v:ymd(TODAY)}],o=>run('guardarArea',{id:a.id,logros:[...a.logros,{t:o.t,f:o.f}]},'¡Logro publicado!'))},
+ borrarLogro(d){const a=A(d.id);quiet(run('guardarArea',{id:a.id,logros:a.logros.filter((x,i)=>i!==Number(d.i))},'Logro quitado'))},
+ dest(d){const a=A(d.id),team=S.users.filter(u=>u.area===a.id&&u.activa&&u.rol!=='directora');if(!team.length){toast('Tu área aún no tiene voluntarias registradas en el portal.');return}
+  form('Voluntaria del mes · '+a.nombre,[{k:'usuaria',l:'¿A quién destacan?',type:'select',o:team.map(u=>[u.id,full(u)])},{k:'motivo',l:'¿Por qué?',type:'textarea',req:1}],o=>run('destacada',{mes:mkey(TODAY),area:a.id,...o},'¡Voluntaria del mes publicada!'))},
+ proy(d){const p=d.id&&S.proy.find(x=>x.id===d.id);
+  form(p?'Editar proyecto común':'Nuevo proyecto común',[{k:'nombre',l:'Nombre',v:p&&p.nombre,req:1},{k:'descripcion',l:'Para qué sirve',type:'textarea',v:p&&p.descripcion},{k:'lider',l:'Área que lidera',type:'select',o:areaOpts(),v:p?p.lider:S.me.area},...S.areas.map(a=>({k:'ap_'+a.id,l:'Qué necesitamos de '+a.nombre+' (vacío si no participa)',v:p?((p.apoyos.find(x=>x[0]===a.id)||[])[1]||''):''})),{k:'estado',l:'Estado',type:'select',o:['Por arrancar','En curso','En pausa','Terminado'].map(x=>[x,x]),v:p&&p.estado}],
+  o=>{const ap=S.areas.filter(a=>a.id!==o.lider&&o['ap_'+a.id]).map(a=>[a.id,o['ap_'+a.id]]);return run('guardarProyecto',{nombre:o.nombre,descripcion:o.descripcion,lider:o.lider,estado:o.estado,apoyos:ap,id:p&&p.id},'Proyecto guardado')},
+  p?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarProy" data-id="${p.id}">Borrar</button></p>`:'')},
+ borrarProy(d){closeM();quiet(run('borrarProyecto',{id:d.id},'Proyecto borrado'))},
+ gracias(){const op=S.users.filter(u=>u.id!==S.me.id&&u.activa);if(!op.length){toast('Aún no hay más integrantes en el portal.');return}form('Agradecer a alguien',[{k:'para',l:'¿A quién?',type:'select',o:op.map(u=>[u.id,full(u)+' · '+A(u.area).nombre])},{k:'texto',l:'Tu mensaje',type:'textarea',req:1}],o=>run('gracias',o,'¡Gracias enviadas! 💜'))},
+ nota(){form('Mensaje del mes',[{k:'texto',l:'Mensaje de Coordinación',type:'textarea',v:S.notas[st.res]||''}],o=>run('nota',{mes:st.res,texto:o.texto},'Mensaje guardado'))},
+ oport(d){const o0=d.id&&S.oport.find(x=>x.id===d.id);form(o0?'Editar oportunidad':'Publicar oportunidad',[{k:'tipo',l:'Tipo',type:'select',o:['Empleo','Mentoría','Curso','Beneficio'].map(x=>[x,x]),v:o0&&o0.tipo},{k:'titulo',l:'Título',v:o0&&o0.titulo,req:1},{k:'organizacion',l:'Organización',v:o0&&o0.organizacion},{k:'detalle',l:'Detalle',type:'textarea',v:o0&&o0.detalle},{k:'cierre',l:'Fecha de cierre',type:'date',v:o0&&o0.cierre},{k:'enlace',l:'Enlace (opcional)',type:'url',v:o0&&o0.enlace}],o=>run('guardarOportunidad',{...o,id:o0&&o0.id},'Oportunidad publicada'),o0?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarOp" data-id="${o0.id}">Borrar</button></p>`:'')},
+ borrarOp(d){closeM();quiet(run('borrarOportunidad',{id:d.id},'Oportunidad borrada'))},
+ ali(d){const a=d.id&&S.ali.find(x=>x.id===d.id);form(a?'Editar alianza':'Nueva alianza',[{k:'organizacion',l:'Organización',v:a&&a.organizacion,req:1},{k:'beneficio',l:'Beneficio para voluntarias o para WinE',type:'textarea',v:a&&a.beneficio},{k:'estado',l:'Estado',type:'select',o:['Propuesta','En conversación','Activa','Cerrada'].map(x=>[x,x]),v:a&&a.estado}],o=>run('guardarAlianza',{...o,id:a&&a.id},'Alianza guardada'),a?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarAli" data-id="${a.id}">Borrar</button></p>`:'')},
+ borrarAli(d){closeM();quiet(run('borrarAlianza',{id:d.id},'Alianza borrada'))},
+ art(d){const a=d.id&&S.art.find(x=>x.id===d.id);form(a?'Editar artículo':'Agregar artículo',[{k:'titulo',l:'Título',v:a&&a.titulo,req:1},{k:'autora',l:'Autora',v:a&&a.autora},{k:'fecha',l:'Fecha de publicación',type:'date',v:a&&a.fecha},{k:'resumen',l:'Resumen corto',type:'textarea',v:a&&a.resumen},{k:'enlace',l:'Enlace (Substack u otro)',type:'url',v:a&&a.enlace}],o=>run('guardarArticulo',{...o,id:a&&a.id},'Artículo guardado'),a?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarArt" data-id="${a.id}">Borrar</button></p>`:'')},
+ borrarArt(d){closeM();quiet(run('borrarArticulo',{id:d.id},'Artículo borrado'))},
+ buz(){form('Enviar idea',[{k:'tipo',l:'Tipo',type:'select',o:[['Sugerencia','Sugerencia'],['Proyecto','Propuesta de proyecto']]},{k:'texto',l:'Tu idea',type:'textarea',req:1},{k:'anonima',l:'Enviar sin mi nombre',type:'check'}],o=>run('buzon',o,'¡Gracias por tu idea!'))},
+ doc(d){const x=d.id&&S.docs.find(z=>z.id===d.id);form(x?'Editar documento':'Agregar documento',[{k:'titulo',l:'Título',v:x&&x.titulo,req:1},{k:'descripcion',l:'Descripción',v:x&&x.descripcion},{k:'enlace',l:'Enlace de Google Drive',type:'url',v:x&&x.enlace}],o=>run('guardarDoc',{...o,id:x&&x.id},'Documento guardado'),x?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarDoc" data-id="${x.id}">Borrar</button></p>`:'')},
+ borrarDoc(d){closeM();quiet(run('borrarDoc',{id:d.id},'Documento borrado'))},
+ miMeta(){form('Nueva meta del trimestre',[{k:'meta',l:'Meta acordada con tu directora',req:1}],o=>run('miMeta',{trimestre:st.q,meta:o.meta},'Meta agregada'))},
+ borrarMiMeta(d){quiet(run('borrarMiMeta',{id:d.id}))},
+ autoev(){form('Autoevaluación '+st.q,CRIT.map((c,i)=>({k:'c'+i,l:c,type:'select',v:3,o:[[1,'1 · Insuficiente'],[2,'2 · En desarrollo'],[3,'3 · Cumple'],[4,'4 · Muy buen desempeño'],[5,'5 · Sobresaliente']]})),o=>run('autoev',{trimestre:st.q,c:CRIT.map((c,i)=>Number(o['c'+i]))},'Autoevaluación enviada'))},
+ pausa(){form('Solicitar pausa',[{k:'causal',l:'Causal principal',type:'select',o:['Laboral','Académica','Salud','Personal o familiar'].map(x=>[x,x])},{k:'motivo',l:'Motivo',type:'textarea',req:1},{k:'inicio',l:'Fecha de inicio',type:'date',req:1},{k:'retorno',l:'Fecha de retorno',type:'date',req:1},{k:'pendientes',l:'Entregables pendientes y a quién pasan',type:'textarea',req:1}],o=>run('pausa',o,'Solicitud enviada a Talento y Cultura'),'<p class="hint">Envía el documento de sustento por correo a talento.wineperu@gmail.com.</p>')},
+ pulso(){$('#mod').innerHTML=`<div class="mod" role="dialog" aria-modal="true"><form class="mbox" id="pform"><h2>Pulso de clima</h2><p class="hint">Anónimo: tus respuestas no se guardan con tu nombre.</p><p style="font-weight:700">Del 0 al 10, ¿qué tan probable es que recomiendes WinE a una amiga economista?</p><div class="nps">${[...Array(11).keys()].map(i=>`<label><input type="radio" name="nps" value="${i}" required><span>${i}</span></label>`).join('')}</div>${AFIR.map((a,i)=>`<div class="f" style="margin-top:12px"><label for="pa${i}">${esc(a[1])}</label><select class="in" id="pa${i}">${[5,4,3,2,1].map(k=>`<option value="${k}">${k} · ${['','Muy en desacuerdo','En desacuerdo','Neutral','De acuerdo','Muy de acuerdo'][k]}</option>`).join('')}</select></div>`).join('')}<div class="f"><label for="po">¿Qué haría que te sientas más parte de WinE?</label><textarea class="in" id="po" rows="3"></textarea></div><p class="err" id="perr"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn sec" data-close="#mod">Cancelar</button><button class="btn ok">Enviar</button></div></form></div>`;
+  $('#pform').onsubmit=async ev=>{ev.preventDefault();try{await run('pulso',{nps:Number(new FormData(ev.target).get('nps')),a:AFIR.map((a,i)=>Number($('#pa'+i).value)),abierta:$('#po').value},'¡Gracias por responder! 💜');closeM()}catch(e){$('#perr').textContent=e.message}}},
+ pulsoAbrir(d){quiet(run('pulsoAbrir',{abrir:d.id==='1'},d.id==='1'?'Pulso abierto':'Pulso cerrado'))},
+ caso(d){const v=U(d.id),k=S.priv.casos[d.id]||{pasos:[],decision:'',notas:''};const P=['Identificación objetiva del problema','Comunicación a la voluntaria','Conversación para conocer el contexto','Definición de expectativas concretas','Período razonable de mejora','Seguimiento durante ese período','Nueva evaluación','Decisión sobre continuidad'];
+  $('#mod').innerHTML=`<div class="mod" role="dialog" aria-modal="true"><form class="mbox" id="kform"><h2>Seguimiento · ${esc(full(v))}</h2><p class="hint">${esc(A(v.area).nombre)} · confidencial</p><div class="steps">${P.map((p,i)=>`<label><input type="checkbox" id="ks${i}" ${k.pasos[i]?'checked':''}> ${i+1}. ${p}</label>`).join('')}</div><div class="f"><label for="kdec">Decisión</label><select class="in" id="kdec">${['','Continuar en el mismo rol','Reducir responsabilidades o redefinir funciones','Cambiar de área','Pausa temporal','Desvinculación'].map(x=>`<option ${x===k.decision?'selected':''} value="${x}">${x||'Aún sin decisión'}</option>`).join('')}</select></div><div class="f"><label for="kn">Notas</label><textarea class="in" id="kn" rows="3">${esc(k.notas)}</textarea></div><p class="err" id="kerr"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn sec" data-close="#mod">Cancelar</button><button class="btn">Guardar</button></div></form></div>`;
+  $('#kform').onsubmit=async ev=>{ev.preventDefault();try{await run('caso',{usuaria:v.id,pasos:P.map((p,i)=>$('#ks'+i).checked),decision:$('#kdec').value,notas:$('#kn').value},'Seguimiento guardado');closeM()}catch(e){$('#kerr').textContent=e.message}}},
+ async aprobar(d){try{const r=await run('aprobarFicha',{id:d.id});accesoInfo(r)}catch(e){}},
+ archivar(d){quiet(run('rechazarFicha',{id:d.id},'Ficha archivada'))},
+ async acceso(d){const u=U(d.id);try{const r=await run('enviarAcceso',{id:u.id});accesoInfo(r)}catch(e){}},
+ claveG(d){const u=U(d.id);form('Clave de gestión · '+full(u),[{k:'clave',l:'Nueva clave de gestión (mínimo 6 caracteres)',req:1}],o=>run('claveGestion',{id:u.id,clave:o.clave},'Clave de gestión asignada. Envíasela por WhatsApp.'),'<p class="hint">Escríbela, guárdala y envíasela a ella por WhatsApp. Por seguridad no se puede volver a ver.</p>')},
+ nuevaU(){form('Nueva usuaria',[{k:'nombre',l:'Nombre',req:1},{k:'apellido',l:'Apellido'},{k:'correo',l:'Correo (será su usuario)',type:'email',req:1},{k:'rol',l:'Rol',type:'select',o:[['voluntaria','Voluntaria'],['directora','Directora'],['coord','Coordinación General'],['presi','Presidencia']]},{k:'area',l:'Área',type:'select',o:areaOpts()},{k:'desde',l:'En WinE desde',type:'date'},{k:'enviar',l:'Enviarle su acceso por correo ahora',type:'check',v:true}],async o=>{const r=await run('nuevaUsuaria',o,'Usuaria creada');if(r&&r.clave)setTimeout(()=>accesoInfo(r),50)})},
+ nuevaArea(){form('Nueva área',[{k:'nombre',l:'Nombre del área',req:1},{k:'color',l:'Color',type:'color',v:'#7893d8'}],o=>run('areaAdmin',o,'Área creada'))},
+ cumple(d){const u=U(d.id);form('Fecha de nacimiento · '+full(u),[],()=>{if(!$('#cu_cd').value||!$('#cu_cm').value||!$('#cu_cy').value)throw new Error('Elige día, mes y año.');return run('uCumple',{id:u.id,cumpleanos:$('#cu_cy').value+'-'+$('#cu_cm').value+'-'+$('#cu_cd').value},'Fecha guardada')},fechaSel('cu'))},
+ enlaces(){quiet(run('guardarConfig',{urlCorta:$('#e1').value.trim(),urlFichaCorta:$('#e2').value.trim()},'Enlaces guardados'))},
+ clave(){$('#mod').innerHTML=`<div class="mod" role="dialog" aria-modal="true">${claveView(false)}</div>`;bindClave(false)},
+ copiar(){const t=S.config.urlFicha;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Enlace copiado'),()=>toast(t))}
+};
+function accesoInfo(r){info('Acceso listo',`<p>${r.enviado?'Le enviamos un correo a':'No se pudo enviar el correo a'} <b>${esc(r.correo)}</b>${r.enviado?' con su acceso.':'. Envíale estos datos por WhatsApp:'}</p><div class="note">Usuario: <b>${esc(r.correo)}</b><br>Clave temporal: <b>${esc(r.clave)}</b></div><p class="hint">Al entrar le pediremos crear su propia clave.</p>`)}
+const CHG={
+ editora:el=>run('setEditora',{id:el.dataset.id,valor:el.checked},'Permiso actualizado'),
+ resMes:el=>{st.res=el.value;render()},q:el=>{st.q=el.value;render()},
+ buz:el=>run('estadoBuzon',{id:el.dataset.id,estado:el.value}),
+ ev:el=>run('evaluar',{trimestre:st.q,usuaria:el.dataset.id,i:Number(el.dataset.i),valor:Number(el.value)}),
+ uArea:el=>run('uArea',{id:el.dataset.id,area:el.value},'Área actualizada'),
+ uActiva:el=>run('uActiva',{id:el.dataset.id,valor:el.checked}),
+ uRol:el=>run('uRol',{id:el.dataset.id,rol:el.value},'Rol actualizado'),
+ uAccTal:el=>run('uAccTal',{id:el.dataset.id,valor:el.checked}),
+ aNom:el=>run('areaAdmin',{id:el.dataset.id,nombre:el.value},'Nombre actualizado'),
+ aCol:el=>run('areaAdmin',{id:el.dataset.id,color:el.value}),
+ aDir:el=>run('areaAdmin',{id:el.dataset.id,directora:el.value},'Directora actualizada'),
+ etapa:el=>run('etapaPausa',{id:el.dataset.id,etapa:el.value},'Etapa actualizada')
+};
+document.addEventListener('click',e=>{
+ const ey=e.target.closest('[data-eye]');if(ey){const i=$('#'+ey.dataset.eye);i.type=i.type==='password'?'text':'password';ey.textContent=i.type==='password'?'👁':'🙈';ey.setAttribute('aria-label',i.type==='password'?'Mostrar clave':'Ocultar clave');return}
+ const c=e.target.closest('[data-close]');if(c){closeM(c.dataset.close);return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const a=el.dataset.act;
+ if(el.classList.contains('dan')&&/^borrar/.test(a)&&!el.dataset.conf){e.preventDefault();el.dataset.conf=1;el.textContent='¿Segura? Toca otra vez para borrar';return}
+ if(ACT[a]){e.preventDefault();ACT[a](el.dataset)}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&CHG[el.dataset.chg]){const r=CHG[el.dataset.chg](el);if(r&&r.catch)r.catch(()=>render())}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mod2').innerHTML)closeM()});
+
+/* ======================= INICIO DE SESIÓN ======================= */
+$('#lform').onsubmit=async ev=>{ev.preventDefault();const b=$('#lbtn');if(b.disabled)return;b.disabled=true;b.textContent='Entrando…';$('#lerr').textContent='';busy(true,'Entrando…');
+ try{const d=await call('login',{correo:$('#lu').value,clave:$('#lp').value});saveTok(d.token);S=d.state;$('#lp').value='';busy(false);render()}
+ catch(e){busy(false);$('#lerr').textContent=e.message}b.disabled=false;b.textContent='Entrar'};
+if(MODO==='ficha')render();
+else if(TOKEN)call('state').then(()=>render()).catch(()=>{saveTok(null);S=null;render()});
+else render();
+}
+</script>
+</body>
+</html>
