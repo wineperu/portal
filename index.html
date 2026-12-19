@@ -97,6 +97,11 @@ section.sec{margin-bottom:30px}.sech{display:flex;justify-content:space-between;
 .bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
 .sem{font-size:13px;font-weight:700;white-space:nowrap}.sem::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px}
 .gris{color:var(--mut)}.verde{color:var(--ok)}.amarillo{color:var(--warn)}.rojo{color:var(--bad)}
+.fresh{font-size:13px;font-weight:700;display:inline-block;margin-top:2px}
+.idea{display:flex;flex-direction:column;gap:8px}.idea .txt{margin:0;font-size:15.5px}.idea .resp{background:#eef9f4;border-left:4px solid #5fba93;border-radius:8px;padding:8px 12px;font-size:14.5px}
+.sumo{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;min-height:36px;font-weight:700;cursor:pointer;color:var(--ink)}.sumo.on{background:#5fba93;border-color:#5fba93;color:#fff}
+.estI{font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 8px;white-space:nowrap}.estI.Recibida{background:var(--soft);color:var(--mut)}.estI.En{background:#fff6e0;color:#8a5d00}.estI.Aprobada{background:#e4efff;color:#2f5bd3}.estI.Se{background:#5fba93;color:#fff}.estI.Archivada{background:#f1f1f4;color:#8a8fa3}
+.conf{background:linear-gradient(160deg,#f7f5ff,#eef3ff);border:1px solid var(--line);border-radius:16px;padding:18px}
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut);text-align:center}
 .invite{border:1.5px dashed #90b0ff;background:#f5f8ff;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .invite p{margin:0;max-width:60ch}
@@ -201,6 +206,8 @@ function sem(m){if(m.objetivo==null)return['Sin valor a lograr','gris'];const b=
 const pct=m=>m.objetivo==null?0:Math.max(0,Math.min(100,(m.avance-(m.base||0))/((m.objetivo-(m.base||0))||1)*100));
 const respTxt=r=>!r||r==='Por asignar'?'':S.users.some(u=>u.id===r)?full(U(r)):r;
 const cargos=cur=>{const o=[['','Por asignar'],['Coordinación General','Coordinación General'],['Presidencia','Presidencia'],...S.areas.filter(a=>a.id!=='coord').map(a=>['Directora de '+a.nombre,'Directora de '+a.nombre])];if(cur&&!o.some(x=>x[0]===cur))o.push([cur,cur]);return o};
+const fresh=a=>{if(a.id==='coord')return'';if(!a.actualizado)return['Sin movimiento registrado aún','gris'];const d=days(a.actualizado);return d<=7?['Actualizada '+(d<=0?'hoy':d===1?'ayer':'hace '+d+' días'),'verde']:d<=15?['Actualizada hace '+d+' días','amarillo']:['Sin actualizar hace '+d+' días','rojo']};
+const freshTag=a=>{const f=fresh(a);return f?`<span class="fresh ${f[1]}">● ${f[0]}</span>`:''};
 const rolTxt=u=>u.rol==='coord'?'Coordinación General':u.rol==='presi'?'Presidencia':u.rol==='directora'?'Directora de '+A(u.area).nombre:'Voluntaria de '+A(u.area).nombre;
 
 /* ======================= PERMISOS (los confirma el servidor) ======================= */
@@ -243,7 +250,7 @@ function unlock(){
  return unlockP}
 
 /* ======================= ESTADO DE LA VISTA ======================= */
-const st={v:'inicio',cal:null,fil:[],tab:'eval',q:null,res:null,op:'Todas',adm:'users',area:null};
+const st={v:'inicio',cal:null,fil:[],tab:'eval',q:null,res:null,op:'Todas',adm:'wsp',area:null};
 const V={};
 const invite=(txt,btn,act,id)=>`<div class="invite"><p>${txt}</p>${btn?`<button class="btn sm" data-act="${act}" data-id="${esc(id||'')}">${btn}</button>`:''}</div>`;
 
@@ -312,10 +319,10 @@ V.calendario={t:'Calendario',r(){
 /* ----- Áreas ----- */
 V.areas={t:'Áreas',r(){
  const a=st.area&&S.areas.find(x=>x.id===st.area);
- if(!a)return`<h1>Áreas de WinE</h1><div class="grid">${S.areas.map(a=>{const team=S.users.filter(u=>u.area===a.id&&u.activa);return`<button class="card" data-act="area" data-id="${a.id}" style="text-align:left;cursor:pointer;border-top:5px solid ${esc(a.color)};font:inherit;color:inherit"><h3>${esc(a.nombre)}</h3><p class="hint" style="margin:0 0 8px">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b> · ${team.length} integrante(s)</p><p style="margin:0">${a.objetivo?esc(a.objetivo):'<span class="hint">Pronto conocerás el objetivo 2027 de esta área.</span>'}</p></button>`}).join('')}</div>`;
+ if(!a)return`<h1>Áreas de WinE</h1><div class="grid">${S.areas.map(a=>{const team=S.users.filter(u=>u.area===a.id&&u.activa);return`<button class="card" data-act="area" data-id="${a.id}" style="text-align:left;cursor:pointer;border-top:5px solid ${esc(a.color)};font:inherit;color:inherit"><h3>${esc(a.nombre)}</h3><p class="hint" style="margin:0 0 4px">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b> · ${team.length} integrante(s)</p>${a.id!=='coord'&&a.directora?`<p style="margin:0 0 8px">${freshTag(a)}</p>`:''}<p style="margin:0">${a.objetivo?esc(a.objetivo):'<span class="hint">Pronto conocerás el objetivo 2027 de esta área.</span>'}</p></button>`}).join('')}</div>`;
  const mine=isMine(a.id),team=S.users.filter(u=>u.area===a.id&&u.activa),mt=S.metas.filter(m=>m.area===a.id),en=S.ent.filter(e=>e.areas.includes(a.id)).sort((x,y)=>(x.fecha||'9')<(y.fecha||'9')?-1:1),d=S.dest.find(x=>x.mes===mkey(TODAY)&&x.area===a.id);
  return`<p><button class="lnk" data-act="area" data-id="">← Todas las áreas</button></p>
- <div class="sech" style="border-bottom:5px solid ${esc(a.color)};padding-bottom:10px"><div><h1>${esc(a.nombre)}</h1><span class="hint">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b></span></div>${mine?`<button class="btn sec" data-act="editArea" data-id="${a.id}">Editar objetivo y plan</button>`:''}</div>
+ <div class="sech" style="border-bottom:5px solid ${esc(a.color)};padding-bottom:10px"><div><h1>${esc(a.nombre)}</h1><span class="hint">Directora: <b>${a.directora?esc(full(U(a.directora))):'Sin directora por ahora'}</b></span>${a.id!=='coord'&&a.directora?`<div>${freshTag(a)}</div>`:''}</div>${mine?`<button class="btn sec" data-act="editArea" data-id="${a.id}">Editar objetivo y plan</button>`:''}</div>
  <div class="grid" style="margin-top:16px"><div class="card"><h3>Objetivo 2027</h3>${a.objetivo?`<p style="margin:0">${esc(a.objetivo)}</p>`:mine?invite('Escribe en una frase qué quiere lograr tu área en 2027.','Escribir objetivo','editArea',a.id):'<p class="hint" style="margin:0">Muy pronto.</p>'}</div>
  <div class="card"><h3>Voluntaria del mes · ${MES[TODAY.getMonth()]}</h3>${d?`<p style="margin:0"><b>${esc(full(U(d.usuaria)))}</b><br><span class="hint">${esc(d.motivo)}</span></p>`:'<p class="hint" style="margin:0">Aún no se elige.</p>'}${mine?`<button class="btn sm" style="margin-top:10px" data-act="dest" data-id="${a.id}">${d?'Cambiar':'Elegir'}</button>`:''}</div></div>
  <section class="sec" style="margin-top:22px"><div class="sech"><h2>Lo que ya logramos</h2>${mine&&a.logros.length?`<button class="btn sm" data-act="logro" data-id="${a.id}">Agregar logro</button>`:''}</div>${a.logros.length?`<div class="card">${a.logros.slice().reverse().map((l,i)=>`<div class="row" style="align-items:flex-start"><span class="dt">${l.f?fdate(l.f):''}</span><span style="flex:1">${esc(l.t)}</span>${mine?`<button class="btn sec sm" data-act="borrarLogro" data-id="${a.id}" data-i="${a.logros.length-1-i}" aria-label="Borrar logro">Quitar</button>`:''}</div>`).join('')}</div>`:mine?invite('¿Qué ya logró tu área? Un evento, una pieza, una alianza, un artículo. Contarlo es lo que hace que las voluntarias se sientan orgullosas.','Agregar el primer logro','logro',a.id):'<div class="empty">Muy pronto, los logros de esta área.</div>'}</section>
@@ -325,7 +332,7 @@ V.areas={t:'Áreas',r(){
  <section class="sec"><div class="sech"><h2>Entregables</h2>${canEdit(a.id)?`<button class="btn sm" data-act="ent" data-area="${a.id}">Nuevo entregable</button>`:''}</div>${en.length?`<div class="card">${en.map(e=>`<div class="row"><span class="dt">${fdate(e.fecha)}</span><span style="flex:1">${esc(e.titulo)}${e.responsable?` <span class="hint">· ${esc(respTxt(e.responsable))}</span>`:''}</span><span class="tag">${esc(e.estado)}</span>${canEdit(a.id)?`<button class="btn sec sm" data-act="ent" data-id="${e.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Sin entregables cargados.</div>'}</section>`}};
 
 /* ----- Proyectos comunes ----- */
-V.proyectos={t:'Proyectos comunes',r(){
+V.proyectos={t:'Proyectos comunes',show:()=>S.proy.length||anyEdit(),r(){
  return`<div class="sech"><div><h1>Proyectos comunes</h1><p class="hint">Cuando un proyecto necesita a varias áreas, aquí se ve quién lidera y qué necesita de cada una.</p></div>${anyEdit()?'<button class="btn" data-act="proy">Nuevo proyecto común</button>':''}</div>
  ${S.proy.length?`<div class="grid">${S.proy.map(p=>`<div class="card" style="border-top:5px solid ${esc(A(p.lider).color)}"><div class="sech" style="margin:0 0 6px"><h3 style="margin:0">${esc(p.nombre)}</h3><span class="tag">${esc(p.estado)}</span></div><p class="hint" style="margin:0 0 10px">${esc(p.descripcion)}</p><p style="margin:0 0 6px">Lidera ${chip(p.lider)}</p>${p.apoyos.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:wrap">${chip(x[0])}<span style="font-size:15px;flex:1;min-width:160px">${esc(x[1])}</span></div>`).join('')}${(adm(S.me)||canEdit(p.lider))?`<button class="btn sec sm" style="margin-top:10px" data-act="proy" data-id="${p.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Aún no hay proyectos comunes.</div>'}`}};
 
@@ -349,31 +356,49 @@ V.reconocimientos={t:'Reconocimientos',r(){
  <section class="sec"><div class="sech"><h2>Muro de agradecimientos</h2><button class="btn" data-act="gracias">Agradecer a alguien</button></div>${S.gracias.length?`<div class="grid">${S.gracias.slice().reverse().map(g=>`<div class="card"><p style="margin:0 0 8px">“${esc(g.texto)}”</p><span class="hint">${esc(U(g.de).nombre)} → <b>${esc(U(g.para).nombre)}</b> · ${fdate(g.fecha)}</span></div>`).join('')}</div>`:invite('Cada viernes agradecemos. ¿A quién le das las gracias hoy?','Agradecer','gracias')}</section>`}};
 
 /* ----- Oportunidades ----- */
-V.oportunidades={t:'Oportunidades',r(){
+V.oportunidades={t:'Oportunidades',show:()=>S.oport.length||anyEdit(),r(){
  const tipos=['Todas','Empleo','Mentoría','Curso','Beneficio'],l=S.oport.filter(o=>st.op==='Todas'||o.tipo===st.op);
  return`<div class="sech"><div><h1>Oportunidades</h1><p class="hint">Exclusivas para voluntarias WinE: bolsa de trabajo, mentorías, cursos y beneficios de nuestras alianzas.</p></div>${anyEdit()?'<button class="btn" data-act="oport">Publicar oportunidad</button>':''}</div>
  <div class="tabs">${tipos.map(t=>`<button class="${st.op===t?'on':''}" data-act="op" data-id="${t}">${t}</button>`).join('')}</div>
  ${l.length?`<div class="grid">${l.map(o=>`<div class="card"><span class="tag">${esc(o.tipo)}</span><h3 style="margin-top:8px">${esc(o.titulo)}</h3><p class="hint" style="margin:0 0 6px">${esc(o.organizacion)}${o.cierre?' · cierra el '+fdate(o.cierre):''}</p><p style="margin:0">${esc(o.detalle)}</p>${safeUrl(o.enlace)?`<p style="margin:8px 0 0"><a href="${esc(safeUrl(o.enlace))}">Ver más</a></p>`:''}${anyEdit()?`<button class="btn sec sm" style="margin-top:10px" data-act="oport" data-id="${o.id}">Editar</button>`:''}</div>`).join('')}</div>`:anyEdit()?invite('¿Conoces una convocatoria, un curso o un puesto para las chicas? Publícalo aquí: es de lo que más valoran.','Publicar','oport'):'<div class="empty">Pronto publicaremos oportunidades en esta categoría.</div>'}`}};
 
 /* ----- Alianzas ----- */
-V.alianzas={t:'Alianzas',r(){
+V.alianzas={t:'Alianzas',show:()=>S.ali.length||adm(S.me)||dir(S.me),r(){
  const can=adm(S.me)||canEdit('eve');
  return`<div class="sech"><div><h1>Alianzas</h1><p class="hint">${adm(S.me)||dir(S.me)?'Las alianzas en conversación solo las ven directoras y Coordinación.':'Organizaciones aliadas y los beneficios que tienes por ser WinE.'}</p></div>${can?'<button class="btn" data-act="ali">Nueva alianza</button>':''}</div>
  ${S.ali.length?`<div class="grid">${S.ali.map(a=>`<div class="card"><span class="tag" style="${a.estado==='Activa'?'background:#5fba93;color:#fff':''}">${esc(a.estado)}</span><h3 style="margin-top:8px">${esc(a.organizacion)}</h3><p style="margin:0">${esc(a.beneficio)}</p>${can?`<button class="btn sec sm" style="margin-top:10px" data-act="ali" data-id="${a.id}">Editar</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Estamos construyendo nuestras primeras alianzas. Muy pronto verás aquí sus beneficios.</div>'}`}};
 
 /* ----- Artículos ----- */
-V.redaccion={t:'Artículos',r(){
+V.redaccion={t:'Artículos',show:()=>S.art.length||adm(S.me)||canEdit('red'),r(){
  const can=adm(S.me)||canEdit('red');
  return`<div class="sech"><div><h1>Artículos de Redacción</h1><p class="hint">Todo lo que publica WinE, en un solo lugar.</p></div>${can?'<button class="btn" data-act="art">Agregar artículo</button>':''}</div>
  ${S.art.length?`<div class="grid">${S.art.slice().sort((a,b)=>a.fecha<b.fecha?1:-1).map(a=>`<div class="card"><span class="hint">${fdate(a.fecha)} · ${esc(a.autora)}</span><h3 style="margin-top:6px">${esc(a.titulo)}</h3><p style="margin:0">${esc(a.resumen)}</p>${safeUrl(a.enlace)?`<p style="margin:8px 0 0"><a href="${esc(safeUrl(a.enlace))}">Leer artículo</a></p>`:''}${can?`<button class="btn sec sm" style="margin-top:10px" data-act="art" data-id="${a.id}">Editar</button>`:''}</div>`).join('')}</div>`:can?invite('Redacción: agreguen aquí los artículos ya publicados en Substack, con su enlace. Así cualquier voluntaria puede leerlos y compartirlos.','Agregar el primero','art'):'<div class="empty">Muy pronto, todos los artículos de WinE en un solo lugar.</div>'}`}};
 
 /* ----- Buzón ----- */
 V.buzon={t:'Buzón de ideas',r(){
- return`<div class="sech"><div><h1>Buzón de ideas</h1><p class="hint">Sugerencias y proyectos que te gustaría hacer en WinE. Puedes enviarlas sin tu nombre.</p></div><button class="btn" data-act="buz">Enviar idea</button></div>
- ${S.buzon.length?`<div class="scroll"><table class="stack"><thead><tr><th>Idea</th><th>Tipo</th><th>De</th><th>Estado</th></tr></thead><tbody>${S.buzon.slice().reverse().map(b=>`<tr><td data-l="Idea">${esc(b.texto)}</td><td data-l="Tipo">${esc(b.tipo)}</td><td data-l="De">${esc(b.de)}</td><td data-l="Estado">${adm(S.me)?`<select class="sel" data-chg="buz" data-id="${b.id}" aria-label="Estado">${['Recibida','En evaluación','Aprobada','Archivada'].map(s=>`<option ${s===b.estado?'selected':''}>${s}</option>`).join('')}</select>`:esc(b.estado)}</td></tr>`).join('')}</tbody></table></div>`:invite('El buzón está esperando la primera idea. ¿Qué te gustaría que WinE haga en 2027?','Enviar idea','buz')}`}};
+ const F=st.bz||'abiertas',open=b=>b.estado==='Recibida'||b.estado==='En evaluación';
+ const l=S.buzon.filter(b=>F==='todas'?true:F==='abiertas'?open(b):F==='aprobadas'?(b.estado==='Aprobada'||b.estado==='Se hizo realidad'):b.estado==='Archivada')
+  .sort((a,b)=>F==='abiertas'?(b.n-a.n)||(a.fecha<b.fecha?1:-1):(a.fecha<b.fecha?1:-1));
+ const cuenta=k=>S.buzon.filter(b=>k==='abiertas'?open(b):k==='aprobadas'?(b.estado==='Aprobada'||b.estado==='Se hizo realidad'):k==='archivadas'?b.estado==='Archivada':1).length;
+ const est=b=>`<span class="estI ${esc(b.estado.split(' ')[0])}">${b.estado==='Se hizo realidad'?'✓ Se hizo realidad':esc(b.estado)}</span>`;
+ return`<div class="sech"><div><h1>Buzón de ideas</h1><p class="hint">Propón lo que te gustaría que WinE haga. Si una idea te gusta, toca <b>Me sumo</b>: las más apoyadas se revisan primero. Coordinación responde cada idea aquí mismo.</p></div><button class="btn" data-act="buz">Enviar idea</button></div>
+ <div class="tabs">${[['abiertas','Por revisar'],['aprobadas','Aprobadas'],['archivadas','Archivadas'],['todas','Todas']].map(t=>`<button class="${F===t[0]?'on':''}" data-act="bzf" data-id="${t[0]}">${t[1]} (${cuenta(t[0])})</button>`).join('')}</div>
+ ${l.length?`<div class="grid">${l.map(b=>`<div class="card idea"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="tag">${b.tipo==='Proyecto'?'Propuesta de proyecto':'Sugerencia'}</span>${est(b)}</div><p class="txt">${esc(b.texto)}</p><span class="hint">${esc(b.de)} · ${fdate(b.fecha)}</span>${b.respuesta?`<div class="resp"><b>Respuesta de Coordinación:</b> ${esc(b.respuesta)}</div>`:''}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="sumo ${b.yo?'on':''}" data-act="sumo" data-id="${b.id}" aria-pressed="${b.yo}">${b.yo?'✓ Me sumé':'🙋 Me sumo'} · ${b.n}</button>${adm(S.me)?`<button class="btn sec sm" data-act="respIdea" data-id="${b.id}">${b.respuesta?'Editar respuesta':'Responder'}</button>`:''}</div></div>`).join('')}</div>`
+ :F==='abiertas'?invite(S.buzon.length?'No hay ideas pendientes de revisar. ¿Se te ocurre algo nuevo para WinE?':'El buzón está esperando la primera idea. ¿Qué te gustaría que WinE haga en 2027?','Enviar idea','buz'):'<div class="empty">No hay ideas aquí todavía.</div>'}
+ <div class="conf" style="margin-top:26px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>¿Algo te incomoda o te preocupa?</b><div class="hint">No lo pongas aquí: usa el canal confidencial. Solo lo leen Coordinación General y Presidencia.</div></div><button class="btn sec" data-go="confidencial">Ir al canal confidencial</button></div>`}};
+
+/* ----- Canal confidencial ----- */
+V.confidencial={t:'Canal confidencial',r(){
+ const form0=`<div class="conf"><h2 style="margin-top:0">Canal confidencial</h2><p>Para contar algo que te incomoda, una situación con alguien, cómo funciona tu área o cualquier preocupación. <b>Solo lo leen Coordinación General y Presidencia.</b> Ninguna directora ni otra área lo ve.</p><ul class="hint" style="margin:0 0 12px;padding-left:20px"><li>Puedes enviarlo <b>sin tu nombre</b>. En ese caso no guardamos quién lo envió y no podremos responderte en persona.</li><li>Si lo envías con tu nombre, podremos escribirte para entender mejor y ayudarte.</li><li>Para ideas y propuestas, mejor usa el Buzón de ideas.</li></ul><button class="btn" data-act="conf">Escribir mensaje</button></div>`;
+ const mis=S.misConf&&S.misConf.length?`<section class="sec"><h2>Mis mensajes con nombre</h2><div class="card">${S.misConf.slice().reverse().map(k=>`<div class="row"><span class="dt">${fdate(k.fecha)}</span><span style="flex:1">${esc(k.tema)}</span><span class="tag">${esc(k.estado)}</span></div>`).join('')}</div></section>`:'';
+ if(!adm(S.me))return form0+mis;
+ if(!S.gest)return form0+`<section class="sec" style="margin-top:26px"><h2>Mensajes recibidos</h2>${lockView()}</section>`;
+ if(!S.conf)return form0+'<div class="note">Falta ejecutar <b>actualizar()</b> en Apps Script para crear el archivo del canal confidencial.</div>';
+ const l=S.conf.slice().reverse(),nuevos=l.filter(k=>k.estado==='Recibido').length;
+ return form0+`<section class="sec" style="margin-top:26px"><div class="sech"><h2>Mensajes recibidos</h2><span class="hint">${nuevos} sin atender · solo tú y Presidencia ven esta lista</span></div>${l.length?`<div class="grid">${l.map(k=>`<div class="card idea" style="${k.estado==='Recibido'?'border-left:5px solid #d64561':''}"><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><span class="tag">${esc(k.tema)}</span><span class="tag">${esc(k.estado)}</span></div><p class="txt">${esc(k.texto)}</p><span class="hint">${esc(k.de)}${k.correo?' · '+esc(k.correo):''} · ${fdate(k.fecha)}</span>${k.nota?`<div class="note" style="margin:0"><b>Nota interna:</b> ${esc(k.nota)}</div>`:''}<div><button class="btn sec sm" data-act="atConf" data-id="${k.id}">Actualizar estado</button></div></div>`).join('')}</div>`:'<div class="empty">No hay mensajes. Es buena señal… o que aún nadie conoce el canal: menciónalo en las reuniones.</div>'}</section>`}};
 
 /* ----- Biblioteca ----- */
-V.biblioteca={t:'Biblioteca',r(){
+V.biblioteca={t:'Biblioteca',show:()=>S.docs.length||adm(S.me),r(){
  return`<div class="sech"><div><h1>Biblioteca</h1><p class="hint">Documentos oficiales de WinE.</p></div>${adm(S.me)?'<button class="btn" data-act="doc">Agregar documento</button>':''}</div><div class="grid">${S.docs.map(d=>`<div class="card"><h3>${esc(d.titulo)}</h3><p class="hint" style="margin:0 0 10px">${esc(d.descripcion)}</p>${safeUrl(d.enlace)?`<a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(safeUrl(d.enlace))}">Abrir documento</a>`:'<span class="tag">Enlace pendiente</span>'} ${adm(S.me)?`<button class="btn sec sm" data-act="doc" data-id="${d.id}">Editar</button>`:''}</div>`).join('')}</div>`}};
 
 /* ----- Mi espacio ----- */
@@ -431,8 +456,30 @@ T.pulso=()=>{const r=S.priv.pulso,ab=S.pulso.abierto;
 V.admin={t:'Administración',show:()=>adm(S.me),r(){
  if(!S.gest)return lockView();
  const tb=st.adm;
- return`<h1>Administración</h1><div class="tabs">${[['users','Directorio y accesos'],['areas','Áreas y directoras'],['enlaces','Enlaces del portal'],['trasp','Guía de traspaso']].map(t=>`<button class="${tb===t[0]?'on':''}" data-act="admt" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>${ADM[tb]()}`}};
+ return`<h1>Administración</h1><div class="tabs">${[['wsp','Resumen para WhatsApp'],['users','Directorio y accesos'],['areas','Áreas y directoras'],['enlaces','Enlaces del portal'],['trasp','Guía de traspaso']].map(t=>`<button class="${tb===t[0]?'on':''}" data-act="admt" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>${ADM[tb]()}`}};
 const ADM={};
+function resumenWsp(){
+ const t0=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()),t14=new Date(t0);t14.setDate(t14.getDate()+14);
+ const L=[],dm=s=>{const[d,m]=s.split('-').map(Number);return d+' '+MES[m-1].slice(0,3)};
+ L.push(`*Portal WinE · Semana del ${fdate(ymd(t0))}* 💜`);
+ const prox=S.ent.filter(e=>e.fecha&&pd(e.fecha)>=t0&&pd(e.fecha)<=t14&&e.estado!=='hecho').sort((a,b)=>a.fecha<b.fecha?-1:1).slice(0,8);
+ if(prox.length)L.push('','📅 *Próximas entregas*',...prox.map(e=>`• ${fdate(e.fecha)} · ${e.titulo} (${e.areas.map(a=>A(a).nombre).join(', ')})`));
+ if(S.cumples&&S.cumples.length)L.push('','🎂 *Cumpleaños de la semana*',...S.cumples.map(c=>`• ${full(U(c.id))} · ${dm(c.c)}`));
+ const dd=S.dest.filter(d=>d.mes===mkey(TODAY));
+ if(dd.length)L.push('','⭐ *Voluntarias del mes*',...dd.map(d=>`• ${full(U(d.usuaria))} · ${A(d.area).nombre}`));
+ const nuevas=S.buzon.filter(b=>days(b.fecha)<=7).length,top=S.buzon.filter(b=>(b.estado==='Recibida'||b.estado==='En evaluación')&&b.n>0).sort((a,b)=>b.n-a.n).slice(0,3);
+ const ok=S.buzon.filter(b=>b.estado==='Aprobada'||b.estado==='Se hizo realidad').sort((a,b)=>a.fecha<b.fecha?1:-1).slice(0,2);
+ if(nuevas||top.length||ok.length){L.push('','💡 *Buzón de ideas*');if(nuevas)L.push(`• ${nuevas} idea(s) nueva(s) esta semana`);top.forEach(b=>L.push(`• "${b.texto.length>90?b.texto.slice(0,90)+'…':b.texto}" · ${b.n} se suman`));ok.forEach(b=>L.push(`• ✅ ${b.estado}: "${b.texto.length>70?b.texto.slice(0,70)+'…':b.texto}"`));L.push('¿Tienes una idea o te sumas a alguna? Entra al Buzón.')}
+ const op=S.oport.filter(o=>!o.cierre||pd(o.cierre)>=t0).slice(0,3);
+ if(op.length)L.push('','🚀 *Oportunidades para ti*',...op.map(o=>`• ${o.titulo}${o.cierre?' (cierra el '+fdate(o.cierre)+')':''}`));
+ const gr=S.gracias.filter(g=>days(g.fecha)<=7).length;
+ if(gr)L.push('',`🙌 Esta semana hubo ${gr} agradecimiento(s) en el muro. ¿A quién le das las gracias tú?`);
+ L.push('',`👉 Entra al portal: ${S.config.urlCorta||'https://wineperu.github.io/portal/'}`);
+ return L.join('\n')}
+ADM.wsp=()=>{const sin=S.areas.filter(a=>a.id!=='coord'&&a.directora&&fresh(a)[1]!=='verde');
+ return`<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start"><div class="card"><h3>Resumen de la semana para el grupo de WhatsApp</h3><p class="hint">Se arma solo con lo que hay en el portal. Revísalo, edítalo si quieres y envíalo al grupo general. Funciona mejor que esperar a que todas entren por su cuenta.</p><textarea class="in" id="wsp" rows="16" style="font-size:14.5px">${esc(resumenWsp())}</textarea><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-act="wspCopy">Copiar texto</button><button class="btn sec" data-act="wspOpen">Abrir en WhatsApp</button><button class="btn sec" data-act="wspReset">Volver a generar</button></div></div>
+ <div class="card"><h3>Solo para ti</h3><p class="hint" style="margin-top:0">No va en el mensaje del grupo.</p>${sin.length?`<p style="margin:0 0 6px"><b>Áreas sin movimiento</b></p>${sin.map(a=>`<div class="row" style="display:block"><b>${esc(a.nombre)}</b> <span class="hint">· ${esc(full(U(a.directora)))}</span><br>${freshTag(a)}</div>`).join('')}<p class="hint">El registro empezó con esta versión del portal. Una nota corta por privado a la directora suele bastar.</p>`:'<p style="margin:0" class="verde">Todas las áreas con directora se movieron en la última semana.</p>'}
+ ${S.cuotaCorreo!=null?`<p class="hint" style="margin-top:14px">Correos que el portal aún puede enviar hoy: <b>${S.cuotaCorreo}</b>. Gmail gratuito tiene un límite diario; por eso los avisos masivos van por WhatsApp.</p>`:''}</div></div>`};
 ADM.users=()=>`<div class="sech"><span class="hint">La <b>clave de gestión</b> abre la zona de edición, evaluaciones y datos privados. Tú la asignas y se la pasas a cada directora por WhatsApp.</span><button class="btn" data-act="nuevaU">Nueva usuaria</button></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Área</th><th>Acceso</th><th>Clave de gestión</th><th>Talento</th></tr></thead><tbody>${S.users.map(u=>`<tr><td data-l="Nombre"><b>${esc(full(u))}</b>${u.activa?'':' <span class="tag">inactiva</span>'}<div class="hint">${esc(u.correo||'')}</div></td>
  <td data-l="Rol"><select class="sel" data-chg="uRol" data-id="${u.id}" aria-label="Rol" ${u.id===S.me.id?'disabled':''}>${[['voluntaria','Voluntaria'],['directora','Directora'],['coord','Coordinación General'],['presi','Presidencia']].map(o=>`<option value="${o[0]}" ${o[0]===u.rol?'selected':''}>${o[1]}</option>`).join('')}</select></td>
@@ -450,7 +497,7 @@ ADM.enlaces=()=>`<div class="card" style="max-width:720px"><h3>Enlaces cortos</h
 ADM.trasp=()=>`<div class="card"><h3>Cuando cambie la Coordinación General</h3><ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Entregar a la nueva coordinadora el correo y la clave de la cuenta coordinacion.general.wineperu@gmail.com, junto con Presidencia.</li><li>Ella cambia la clave del Gmail y activa la verificación en dos pasos.</li><li>En Directorio y accesos: crear su usuaria con rol Coordinación General, enviarle acceso y asignarle clave de gestión.</li><li>Pasar a la coordinadora saliente a Voluntaria o desactivarla.</li><li>Revisar Áreas y directoras: que cada área tenga directora y color.</li><li>Si alguien pierde todo acceso: abrir script.google.com con la cuenta de coordinación, poner su correo en la función rescatarAcceso y ejecutarla.</li><li>Nada de esto requiere tocar el código.</li></ol></div>`;
 
 /* ======================= NAVEGACIÓN Y PANTALLAS ======================= */
-const ORDER=[['inicio'],['metas'],['calendario'],['areas'],['proyectos'],['resumen'],['sep','Comunidad'],['reconocimientos'],['oportunidades'],['alianzas'],['redaccion'],['buzon'],['biblioteca'],['sep','Personal'],['mio'],['talento'],['admin']];
+const ORDER=[['inicio'],['metas'],['calendario'],['areas'],['proyectos'],['resumen'],['sep','Comunidad'],['reconocimientos'],['oportunidades'],['alianzas'],['redaccion'],['buzon'],['confidencial'],['biblioteca'],['sep','Personal'],['mio'],['talento'],['admin']];
 function go(v){st.v=v;if(v==='areas')st.area=null;render();window.scrollTo(0,0);if(Date.now()-lastSync>20000){lastSync=Date.now();call('state').then(render).catch(()=>{})}}
 function render(){
  $('#boot').hidden=true;
@@ -462,7 +509,7 @@ function render(){
  const ok=k=>V[k]&&(!V[k].show||V[k].show());
  const v=ok(st.v)?st.v:'inicio';st.v=v;
  $('#who').innerHTML=`<span><b>${esc(S.me.nombre)}</b> · ${esc(rolTxt(S.me))}</span>${zona(S.me)?(S.gest?'<button class="btn sm gon" data-act="lockG" title="Cerrar zona de gestión">Gestión abierta ✓</button>':'<button class="btn sm" data-act="unlock">🔒 Zona de gestión</button>'):''}<button class="btn sm" data-act="logout">Salir</button>`;
- $('#nav').innerHTML=ORDER.map(o=>o[0]==='sep'?`<span class="sep">${o[1]}</span>`:ok(o[0])?`<button data-go="${o[0]}" class="${o[0]===v?'on':''}" ${o[0]===v?'aria-current="page"':''}>${esc(o[0]==='talento'&&!tal(S.me)?'Mi equipo':V[o[0]].t)}</button>`:'').join('');
+ $('#nav').innerHTML=ORDER.map(o=>o[0]==='sep'?`<span class="sep">${o[1]}</span>`:ok(o[0])?`<button data-go="${o[0]}" class="${o[0]===v?'on':''}" ${o[0]===v?'aria-current="page"':''}>${esc(o[0]==='talento'&&!tal(S.me)?'Mi equipo':V[o[0]].t)}${o[0]==='confidencial'&&S.conf&&S.conf.some(k=>k.estado==='Recibido')?` <span class="tag" style="background:#d64561;color:#fff">${S.conf.filter(k=>k.estado==='Recibido').length}</span>`:''}</button>`:'').join('');
  $('#view').innerHTML=V[v].r();
 }
 const pwF=(id,l,ac)=>`<div class="f"><label for="${id}">${l}</label><div class="pw"><input class="in" id="${id}" type="password" required autocomplete="${ac}"><button type="button" class="eye" data-eye="${id}" aria-label="Mostrar clave">👁</button></div></div>`;
@@ -547,7 +594,16 @@ const ACT={
  borrarAli(d){closeM();quiet(run('borrarAlianza',{id:d.id},'Alianza borrada'))},
  art(d){const a=d.id&&S.art.find(x=>x.id===d.id);form(a?'Editar artículo':'Agregar artículo',[{k:'titulo',l:'Título',v:a&&a.titulo,req:1},{k:'autora',l:'Autora',v:a&&a.autora},{k:'fecha',l:'Fecha de publicación',type:'date',v:a&&a.fecha},{k:'resumen',l:'Resumen corto',type:'textarea',v:a&&a.resumen},{k:'enlace',l:'Enlace (Substack u otro)',type:'url',v:a&&a.enlace}],o=>run('guardarArticulo',{...o,id:a&&a.id},'Artículo guardado'),a?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarArt" data-id="${a.id}">Borrar</button></p>`:'')},
  borrarArt(d){closeM();quiet(run('borrarArticulo',{id:d.id},'Artículo borrado'))},
- buz(){form('Enviar idea',[{k:'tipo',l:'Tipo',type:'select',o:[['Sugerencia','Sugerencia'],['Proyecto','Propuesta de proyecto']]},{k:'texto',l:'Tu idea',type:'textarea',req:1},{k:'anonima',l:'Enviar sin mi nombre',type:'check'}],o=>run('buzon',o,'¡Gracias por tu idea!'))},
+ buz(){form('Enviar idea',[{k:'tipo',l:'Tipo',type:'select',o:[['Sugerencia','Sugerencia'],['Proyecto','Propuesta de proyecto']]},{k:'texto',l:'Tu idea',type:'textarea',req:1,h:'Todas las voluntarias verán tu idea y podrán sumarse.'},{k:'anonima',l:'Publicarla sin mi nombre',type:'check'}],o=>run('buzon',o,'¡Gracias por tu idea!'),'<p class="hint">Si es una queja o algo delicado, usa mejor el canal confidencial.</p>')},
+ bzf(d){st.bz=d.id;render()},
+ sumo(d){quiet(run('meSumo',{id:d.id}))},
+ respIdea(d){const b=S.buzon.find(x=>x.id===d.id);form('Responder idea',[{k:'estado',l:'Estado',type:'select',v:b.estado,o:['Recibida','En evaluación','Aprobada','Se hizo realidad','Archivada'].map(x=>[x,x])},{k:'respuesta',l:'Respuesta visible para todas',type:'textarea',v:b.respuesta,h:'Aunque la idea no avance, explicar por qué motiva a seguir proponiendo.'}],o=>run('estadoBuzon',{id:b.id,estado:o.estado,respuesta:o.respuesta},'Respuesta publicada'),`<p class="hint">“${esc(b.texto)}” · ${esc(b.de)} · ${b.n} se suman</p><p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarIdea" data-id="${b.id}">Borrar idea</button></p>`)},
+ borrarIdea(d){closeM();quiet(run('borrarIdea',{id:d.id},'Idea borrada'))},
+ conf(){form('Canal confidencial',[{k:'tema',l:'Tema',type:'select',o:['Convivencia o trato','Funcionamiento de mi área','Carga de trabajo','Coordinación o directiva','Otro'].map(x=>[x,x])},{k:'texto',l:'Cuéntanos',type:'textarea',rows:6,req:1},{k:'anonima',l:'Enviar sin mi nombre (no podremos responderte en persona)',type:'check'}],o=>run('confidencial',o,'Mensaje enviado. Gracias por confiar 💜'),'<p class="hint">Solo lo leen Coordinación General y Presidencia.</p>')},
+ atConf(d){const k=S.conf.find(x=>x.id===d.id);form('Mensaje confidencial',[{k:'estado',l:'Estado',type:'select',v:k.estado,o:['Recibido','En atención','Resuelto','Archivado'].map(x=>[x,x])},{k:'nota',l:'Nota interna (solo Coordinación y Presidencia)',type:'textarea',v:k.nota}],o=>run('estadoConf',{id:k.id,...o},'Actualizado'),`<p class="hint">${esc(k.tema)} · ${esc(k.de)}${k.correo?' · '+esc(k.correo):''}</p>`)},
+ wspCopy(){const t=$('#wsp').value;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Texto copiado. Pégalo en el grupo.'),()=>{$('#wsp').select();toast('Selecciona y copia el texto')})},
+ wspOpen(){window.open('https://wa.me/?text='+encodeURIComponent($('#wsp').value),'_blank','noopener')},
+ wspReset(){$('#wsp').value=resumenWsp();toast('Resumen actualizado')},
  doc(d){const x=d.id&&S.docs.find(z=>z.id===d.id);form(x?'Editar documento':'Agregar documento',[{k:'titulo',l:'Título',v:x&&x.titulo,req:1},{k:'descripcion',l:'Descripción',v:x&&x.descripcion},{k:'enlace',l:'Enlace de Google Drive',type:'url',v:x&&x.enlace}],o=>run('guardarDoc',{...o,id:x&&x.id},'Documento guardado'),x?`<p style="text-align:right;margin:0"><button type="button" class="btn dan sm" data-act="borrarDoc" data-id="${x.id}">Borrar</button></p>`:'')},
  borrarDoc(d){closeM();quiet(run('borrarDoc',{id:d.id},'Documento borrado'))},
  miMeta(){form('Nueva meta del trimestre',[{k:'meta',l:'Meta acordada con tu directora',req:1}],o=>run('miMeta',{trimestre:st.q,meta:o.meta},'Meta agregada'))},
@@ -575,7 +631,6 @@ function accesoInfo(r){info('Acceso listo',`<p>${r.enviado?'Le enviamos un corre
 const CHG={
  editora:el=>run('setEditora',{id:el.dataset.id,valor:el.checked},'Permiso actualizado'),
  resMes:el=>{st.res=el.value;render()},q:el=>{st.q=el.value;render()},
- buz:el=>run('estadoBuzon',{id:el.dataset.id,estado:el.value}),
  ev:el=>run('evaluar',{trimestre:st.q,usuaria:el.dataset.id,i:Number(el.dataset.i),valor:Number(el.value)}),
  uArea:el=>run('uArea',{id:el.dataset.id,area:el.value},'Área actualizada'),
  uActiva:el=>run('uActiva',{id:el.dataset.id,valor:el.checked}),
